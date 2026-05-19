@@ -1,0 +1,31 @@
+generator client {
+  provider     = "prisma-client"
+  output       = "./generated"
+  moduleFormat = "cjs"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id            Int            @id @default(autoincrement())
+  userName      String         @unique
+  password      String
+  createdAt     DateTime       @default(now())
+  shortMappings ShortMapping[]
+}
+
+model ShortMapping {
+  id           Int       @id @default(autoincrement())
+  shortCode    String    @unique
+  redirectUrl  String
+  expiration   BigInt?
+  passwordHash String?
+  maxVisits    Int?
+  visitCount   Int       @default(0)
+  createdAt    DateTime  @default(now())
+  lastUsedAt   DateTime?
+  userId       Int?
+  user         User?     @relation(fields: [userId], references: [id])
+}
