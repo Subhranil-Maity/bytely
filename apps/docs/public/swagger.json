@@ -95,11 +95,79 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/CreateLinkDto"
+                "$ref": "#/components/schemas/LinkDto"
               }
             }
           }
         },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Shorten"
+        ]
+      }
+    },
+    "/shorten/{slug}": {
+      "delete": {
+        "operationId": "ShortenController_deleteShortedLink",
+        "parameters": [
+          {
+            "name": "slug",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Shorten"
+        ]
+      },
+      "put": {
+        "operationId": "ShortenController_updateShortedLink",
+        "parameters": [
+          {
+            "name": "slug",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LinkDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Shorten"
+        ]
+      }
+    },
+    "/shorten/all": {
+      "get": {
+        "operationId": "ShortenController_getAllLinks",
+        "parameters": [],
         "responses": {
           "200": {
             "description": ""
@@ -166,7 +234,7 @@
           "password"
         ]
       },
-      "CreateLinkDto": {
+      "LinkDto": {
         "type": "object",
         "properties": {
           "redirectUrl": {

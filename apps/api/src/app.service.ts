@@ -45,13 +45,13 @@ export class AppService {
     if (link == null) {
       throw new NotFoundException('Link not found');
     }
-    if(link.maxVisits != null && link.visitCount >= link.maxVisits) {
+    if (link.maxVisits != null && link.visitCount >= link.maxVisits) {
       throw new NotFoundException('Link expired');
     }
-    if(link.expiration != null && link.expiration < Date.now()) {
+    if (link.expiration != null && link.expiration < new Date()) {
       throw new NotFoundException('Link expired');
     }
-    if (link.passwordHash != null){
+    if (link.passwordHash != null) {
       throw new NotImplementedException('Password protected links are not implemented yet');
     }
     await this.prisma.shortMapping.update({

@@ -1,0 +1,12 @@
+{
+    "sqltools.connections": [
+        {
+            "ssh": "Disabled",
+            "previewLimit": 50,
+            "server": "localhost",
+            "driver": "PostgreSQL",
+            "name": "bytely",
+            "connectString": "postgresql://postgres:mypassword@localhost:5432/postgres"
+        }
+    ]
+}
