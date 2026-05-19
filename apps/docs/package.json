@@ -12,6 +12,8 @@
   },
   "dependencies": {
     "@repo/ui": "*",
+    "@scalar/api-reference": "^1.57.2",
+    "@scalar/api-reference-react": "^0.9.38",
     "next": "16.2.0",
     "react": "^19.2.0",
     "react-dom": "^19.2.0"

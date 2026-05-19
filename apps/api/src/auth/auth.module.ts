@@ -6,6 +6,9 @@ import { PrismaModule } from 'src/prisma/prisma.module';
 import { PassportModule } from '@nestjs/passport';
 import { JwtStrategy } from './strategies/jwt.strategy';
 
+/**
+ * Module responsible for handling user authentication and JWT strategy.
+ */
 @Module({
   imports: [
     PrismaModule,

@@ -4,27 +4,48 @@ import { RegisterDto } from './dto/register.dto';
 import { LoginDto } from './dto/login.dto';
 import { JwtAuthGuard } from './guards/jwt-auth.guard';
 
+/**
+ * Custom decorator to extract the user object from the request context.
+ */
 export const GetUser = createParamDecorator(
     (data, ctx: ExecutionContext) => {
         const req = ctx.switchToHttp().getRequest();
         return req.user;
     },
 );
+/**
+ * Controller handling authentication endpoints such as registration and login.
+ */
 @Controller('auth')
 export class AuthController {
     constructor(private authService: AuthService) { }
 
+    /**
+     * Registers a new user.
+     * @param registerDto - Data transfer object containing user registration details.
+     * @returns The created user object without the password.
+     */
     @Post('register')
     register(@Body() registerDto: RegisterDto) {
         return this.authService.register(registerDto);
     }
 
+    /**
+     * Authenticates a user and generates a JWT token.
+     * @param loginDto - Data transfer object containing login credentials.
+     * @returns An object containing the JWT access token and user ID.
+     */
     @Post('login')
     @HttpCode(HttpStatus.OK)
     login(@Body() loginDto: LoginDto) {
         return this.authService.login(loginDto);
     }
 
+    /**
+     * Retrieves the currently authenticated user's information.
+     * @param user - The user object extracted from the JWT token.
+     * @returns The user information.
+     */
     @Get('whoami')
     @UseGuards(JwtAuthGuard)
     whoami(@GetUser() user: any) {

@@ -6,6 +6,9 @@ import { PrismaModule } from './prisma/prisma.module';
 import { ShortenModule } from './shorten/shorten.module';
 import { PrismaService } from './prisma/prisma.service';
 
+/**
+ * The root module of the application, importing all other feature modules.
+ */
 @Module({
   imports: [AuthModule, PrismaModule, ShortenModule],
   controllers: [AppController],

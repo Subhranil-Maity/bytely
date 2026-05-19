@@ -5,6 +5,9 @@ import { LoginDto } from './dto/login.dto';
 import * as bcrypt from 'bcrypt';
 import { JwtService } from '@nestjs/jwt';
 
+/**
+ * Service managing authentication, user registration, and validation logic.
+ */
 @Injectable()
 export class AuthService {
     constructor(
@@ -12,6 +15,12 @@ export class AuthService {
         private jwtService: JwtService
     ) { }
 
+    /**
+     * Registers a new user in the system.
+     * @param registerDto - Data for creating the new user.
+     * @returns The newly created user object (excluding the password).
+     * @throws ConflictException if the username is already taken.
+     */
     async register(registerDto: RegisterDto) {
         const existingUser = await this.prisma.user.findUnique({
             where: { userName: registerDto.userName },
@@ -33,6 +42,13 @@ export class AuthService {
         const { password, ...result } = user;
         return result;
     }
+    /**
+     * Validates a user's credentials.
+     * @param username - The username provided during login.
+     * @param passwordhash - The plain text password provided during login.
+     * @returns The user object (excluding the password) if validation is successful.
+     * @throws UnauthorizedException if the user is not found or the password does not match.
+     */
     async validateUser(username: string, passwordhash: string) {
         const user = await this.prisma.user.findUnique({
             where: { userName: username },
@@ -48,6 +64,11 @@ export class AuthService {
         return result;
     }
 
+    /**
+     * Authenticates a user and generates a JWT.
+     * @param loginDto - Login credentials (username and password).
+     * @returns An object containing the JWT access token and user ID.
+     */
     async login(loginDto: LoginDto) {
         const user = await this.validateUser(loginDto.userName, loginDto.password)
 
