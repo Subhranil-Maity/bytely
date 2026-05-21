@@ -1,9 +1,18 @@
 import { Injectable, ConflictException, UnauthorizedException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
-import { RegisterDto } from './dto/register.dto';
-import { LoginDto } from './dto/login.dto';
+import { RegisterDto, RegisterResponceDto } from './dto/register.dto';
+import { LoginDto, LoginResponseDto } from './dto/login.dto';
 import * as bcrypt from 'bcrypt';
 import { JwtService } from '@nestjs/jwt';
+import { ApiReturnDataPromise, errorResponse, InvalidCredentialsResponse, sucessResponse, UserNotFoundResponse } from 'src/response.interceptor';
+import { registerResponseDtoSchema } from '@repo/dto/auth/register';
+import { loginResponseDtoSchema } from '@repo/dto/auth/login';
+
+export type AbstructUser = {
+    id: number;
+    userName: string;
+    createdAt: Date;
+}
 
 /**
  * Service managing authentication, user registration, and validation logic.
@@ -21,7 +30,7 @@ export class AuthService {
      * @returns The newly created user object (excluding the password).
      * @throws ConflictException if the username is already taken.
      */
-    async register(registerDto: RegisterDto) {
+    async register(registerDto: RegisterDto): ApiReturnDataPromise<RegisterResponceDto> {
         const existingUser = await this.prisma.user.findUnique({
             where: { userName: registerDto.userName },
         });
@@ -40,7 +49,7 @@ export class AuthService {
         });
 
         const { password, ...result } = user;
-        return result;
+        return sucessResponse(registerResponseDtoSchema.parse(result), 201);
     }
     /**
      * Validates a user's credentials.
@@ -49,19 +58,19 @@ export class AuthService {
      * @returns The user object (excluding the password) if validation is successful.
      * @throws UnauthorizedException if the user is not found or the password does not match.
      */
-    async validateUser(username: string, passwordhash: string) {
+    async validateUser(username: string, passwordhash: string): ApiReturnDataPromise<AbstructUser> {
         const user = await this.prisma.user.findUnique({
             where: { userName: username },
         });
         if (!user) {
-            throw new UnauthorizedException('Invalid username or password');
+            return UserNotFoundResponse;
         }
         const isPasswordValid = await bcrypt.compare(passwordhash, user.password);
         if (!isPasswordValid) {
-            throw new UnauthorizedException('Invalid username or password');
+            return InvalidCredentialsResponse;
         }
         const { password: _, ...result } = user;
-        return result;
+        return sucessResponse(result);
     }
 
     /**
@@ -69,12 +78,16 @@ export class AuthService {
      * @param loginDto - Login credentials (username and password).
      * @returns An object containing the JWT access token and user ID.
      */
-    async login(loginDto: LoginDto) {
+    async login(loginDto: LoginDto): ApiReturnDataPromise<LoginResponseDto> {
         const user = await this.validateUser(loginDto.userName, loginDto.password)
+        if (user.error) {
+            return errorResponse(user.error, user.status);
+        }
+        const safeUser = user.data!!;
 
         const payload = {
-            userName: user.userName,
-            userId: user.id,
+            userName: safeUser.userName,
+            userId: safeUser.id,
         };
 
         const token = await this.jwtService.signAsync(payload, {
@@ -82,9 +95,6 @@ export class AuthService {
             expiresIn: (process.env.JWT_EXPIRATION || '1d') as any,
         });
 
-        return {
-            access_token: token,
-            userid: user.id,
-        };
+        return sucessResponse(loginResponseDtoSchema.parse({ access_token: token, userid: safeUser.id }), 200);
     }
 }

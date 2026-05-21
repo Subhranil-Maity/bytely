@@ -1,9 +1,12 @@
-import { Body, Controller, Delete, Get, HttpCode, HttpStatus, Param, Post, Put, Req, UseGuards } from '@nestjs/common';
+import { Body, Controller, Delete, Get, HttpCode, HttpStatus, Param, Post, Put, Query, Req, UseGuards } from '@nestjs/common';
 import { LinkDto } from './dto/createlink.dto';
 import { ShortenService } from './shorten.service';
 import { OptionalJwtAuthGuard } from 'src/auth/guards/optional-jwt-auth.guard';
 import { JwtAuthGuard } from 'src/auth/guards/jwt-auth.guard';
 import { GetUser } from 'src/auth/auth.controller';
+import type { AbstructUser } from 'src/auth/auth.service';
+import type { ApiReturnDataPromise } from 'src/response.interceptor';
+import { PagedGetLinksResponseDto } from './dto/link.dto';
 
 /**
  * Controller handling endpoints for creating shortened URLs.
@@ -39,8 +42,18 @@ export class ShortenController {
 
     @Get("all")
     @UseGuards(JwtAuthGuard)
-    async getAllLinks(@GetUser() user: any) {
-        return await this.shortenService.getAllLinks(user.userId)
+    async getAllLinks(@GetUser() user: AbstructUser) {
+        return await this.shortenService.getAllLinks(user.id)
+    }
+
+    @Get("getLinks")
+    @UseGuards(JwtAuthGuard)
+    async getLinks(
+        @GetUser() user: AbstructUser,
+        @Query("skip") skip: string = "0",
+        @Query("take") take: string = "10"
+    ): ApiReturnDataPromise<PagedGetLinksResponseDto> {
+        return await this.shortenService.getLinks(user.id, skip, take)
     }
 
     @Get('/customAliasAvailable/:slug')

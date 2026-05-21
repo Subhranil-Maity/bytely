@@ -16,12 +16,12 @@ export class AppController {
    * @returns An object containing the target URL and HTTP status code for redirection.
    */
   @Get(':slug')
-  @Redirect()
+  // @Redirect()
   async redirect(@Param('slug') slug: string) {
-    const actualLink = await this.appService.getLink(slug);
-    return {
-      url: actualLink,
-      statusCode: 302
-    };
+    return await this.appService.getLink(slug);
+  }
+  @Get()
+  getHello() {
+    return this.appService.rootResponce();
   }
 }

@@ -1,12 +1,47 @@
-import { Injectable } from '@nestjs/common';
-import { LinkDto } from './dto/createlink.dto';
+import { Injectable, Logger } from '@nestjs/common';
+import { LinkDto, LinkResponceDto } from './dto/createlink.dto';
 import { PrismaService } from 'src/prisma/prisma.service';
+import { ApiReturnData, ApiReturnDataPromise, errorResponse, LinkNotFoundResponse, sucessResponse } from 'src/response.interceptor';
+import { linkResponseDtoScheme } from '@repo/dto/shorten/createlink';
+import { PagedGetLinksResponseDto } from './dto/link.dto';
+import { pagedGetLinksResponseSchema } from '@repo/dto/shorten/links';
+
 
 /**
  * Service responsible for the core logic of URL shortening and management.
  */
 @Injectable()
 export class ShortenService {
+    async getLinks(id: number, skip: string, take: string): ApiReturnDataPromise<PagedGetLinksResponseDto> {
+        let skipNum: number;
+        let takeNum: number;
+        try {
+            skipNum = parseInt(skip);
+            takeNum = parseInt(take);
+            if (skipNum < 0 || takeNum <= 0) {
+                return errorResponse("Invalid skip or take value", 400);
+            }
+        } catch (error) {
+            return errorResponse("Invalid skip or take value", 400);
+        }
+        const links = await this.prisma.shortMapping.findMany({
+            where: {
+                userId: id,
+            },
+            skip: skipNum,
+            take: takeNum
+        });
+        const total = await this.prisma.shortMapping.count({ where: { userId: id } });
+        const nextCursor = skipNum + takeNum > total ? null : skipNum + takeNum;
+        return sucessResponse(pagedGetLinksResponseSchema.parse({
+            skip: skipNum,
+            take: takeNum,
+            links: links.map(link => linkResponseDtoScheme.parse(link)),
+            total,
+            nextCursor
+        }));
+    }
+
     async customAliasAvailable(slug: string, userId: number) {
         const link = await this.prisma.shortMapping.findFirst({
             where: {
@@ -19,7 +54,7 @@ export class ShortenService {
     constructor(
         private prisma: PrismaService,
     ) { }
-
+    private readonly logger = new Logger(ShortenService.name);
     /**
      * Retrieves all shortened links associated with a specific user.
      * @param userId - The ID of the authenticated user.
@@ -41,7 +76,7 @@ export class ShortenService {
      * @returns The updated short mapping record.
      * @throws Error if the link is not found or the user does not own it.
      */
-    async update(slug: string, userId: number, updateLinkDto: LinkDto) {
+    async update(slug: string, userId: number, updateLinkDto: LinkDto): ApiReturnDataPromise<LinkResponceDto> {
         const link = await this.prisma.shortMapping.findFirst({
             where: {
                 userId: userId,
@@ -49,7 +84,7 @@ export class ShortenService {
             }
         });
         if (!link) {
-            throw new Error("Link not found");
+            return LinkNotFoundResponse;
         }
         const updatedLink = await this.prisma.shortMapping.update({
             where: {
@@ -60,10 +95,10 @@ export class ShortenService {
                 redirectUrl: updateLinkDto.redirectUrl,
                 expiration: updateLinkDto.expiresAt,
                 maxVisits: updateLinkDto.maxVisits,
-                passwordHash: updateLinkDto.password
+                passwordHash: updateLinkDto.password,
             }
         });
-        return updatedLink;
+        return sucessResponse(linkResponseDtoScheme.parse(updatedLink));
     }
     /**
      * Deletes a specific shortened link for a user.
@@ -72,7 +107,7 @@ export class ShortenService {
      * @returns A message indicating successful deletion.
      * @throws Error if the link is not found or the user does not own it.
      */
-    async delete(slug: string, userId: number) {
+    async delete(slug: string, userId: number): ApiReturnDataPromise<{ message: string }> {
         const link = await this.prisma.shortMapping.findFirst({
             where: {
                 userId: userId,
@@ -80,7 +115,7 @@ export class ShortenService {
             }
         });
         if (!link) {
-            throw new Error("Link not found");
+            return LinkNotFoundResponse;
         }
         await this.prisma.shortMapping.delete({
             where: {
@@ -88,7 +123,7 @@ export class ShortenService {
                 shortCode: slug
             }
         });
-        return { message: "Link deleted successfully" };
+        return sucessResponse({ message: "Link deleted successfully" });
     }
     /**
      * Creates a shortened link.
@@ -98,10 +133,10 @@ export class ShortenService {
      * @param userId - The ID of the authenticated user, or null if unauthenticated.
      * @returns Details of the created shortened link.
      */
-    async create(createLinkDto: LinkDto, userId: number | null) {
+    async create(createLinkDto: LinkDto, userId: number | null): ApiReturnDataPromise<LinkResponceDto> {
         let slug = Math.random().toString(36).substring(2, 8);
         if (userId != null) {
-            if(createLinkDto.customAlias){
+            if (createLinkDto.customAlias) {
                 slug = createLinkDto.customAlias
             }
             return await this.createFineLink(createLinkDto, userId, slug);
@@ -117,7 +152,7 @@ export class ShortenService {
      * @param slug - The randomly generated short code.
      * @returns Details of the created link, excluding sensitive fields like passwords.
      */
-    async createFineLink(createLinkDto: LinkDto, userId: number, slug: string) {
+    async createFineLink(createLinkDto: LinkDto, userId: number, slug: string): ApiReturnDataPromise<LinkResponceDto> {
         const link = await this.prisma.shortMapping.create({
             data: {
                 shortCode: slug,
@@ -126,8 +161,11 @@ export class ShortenService {
                 userId: userId,
             }
         })
-        const { password, ...safeReturn } = createLinkDto
-        return { slug, ...safeReturn };
+        if (link == null) {
+            return errorResponse("Link not created", 400);
+        }
+        const { passwordHash, ...safeReturn } = link
+        return sucessResponse(linkResponseDtoScheme.parse(safeReturn));
     }
 
     /**
@@ -136,7 +174,7 @@ export class ShortenService {
      * @param slug - The randomly generated short code.
      * @returns An object containing the generated slug and expiration timestamp.
      */
-    async createBasicOneDayLink(redirectUrl: string, slug: string) {
+    async createBasicOneDayLink(redirectUrl: string, slug: string): ApiReturnDataPromise<LinkResponceDto> {
         const expiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000);
         const link = await this.prisma.shortMapping.create({
             data: {
@@ -145,7 +183,7 @@ export class ShortenService {
                 expiration: expiresAt,
             }
         })
-        return { slug, expiresAt };
+        return sucessResponse(linkResponseDtoScheme.parse(link));
     }
 
 }

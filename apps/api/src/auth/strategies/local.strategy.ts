@@ -19,9 +19,13 @@ export class LocalStrategy extends PassportStrategy(Strategy) {
    * @returns The validated user object.
    */
   async validate(username: string, password: string) {
-    return this.authService.validateUser(
+    const r = await this.authService.validateUser(
       username,
       password
     );
+    if(r.error){
+      throw r.error;
+    }
+    return r.data;
   }
 }

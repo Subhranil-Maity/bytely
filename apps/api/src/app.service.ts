@@ -1,5 +1,7 @@
 import { Injectable, NotFoundException, NotImplementedException } from '@nestjs/common';
 import { PrismaService } from './prisma/prisma.service';
+import { ApiReturnData, ApiReturnDataPromise, LinkExpiredResponse, LinkNotFoundResponse, redirectResponse } from './response.interceptor';
+import { waitForDebugger } from 'inspector';
 
 /**
  * Service handling core application logic, such as URL redirection.
@@ -13,8 +15,11 @@ export class AppService {
    * Returns a basic greeting message.
    * @returns A hello world string.
    */
-  getHello(): string {
-    return 'Hello World!';
+  rootResponce(): ApiReturnData<string> {
+    return {
+      data: 'Hello World!',
+      status: 200
+    };
   }
   /**
    * Formats a URL by ensuring it has a protocol scheme.
@@ -36,20 +41,20 @@ export class AppService {
    * @throws NotFoundException if the link is not found, has reached its maximum visits, or has expired.
    * @throws NotImplementedException if the link is password protected.
    */
-  async getLink(slug: string): Promise<string> {
+  async getLink(slug: string): ApiReturnDataPromise<undefined> {
     const link = await this.prisma.shortMapping.findFirst({
       where: {
         shortCode: slug
       }
     });
     if (link == null) {
-      throw new NotFoundException('Link not found');
+      return LinkNotFoundResponse;
     }
     if (link.maxVisits != null && link.visitCount >= link.maxVisits) {
-      throw new NotFoundException('Link expired');
+      return LinkExpiredResponse;
     }
     if (link.expiration != null && link.expiration < new Date()) {
-      throw new NotFoundException('Link expired');
+      return LinkExpiredResponse;
     }
     if (link.passwordHash != null) {
       throw new NotImplementedException('Password protected links are not implemented yet');
@@ -62,8 +67,9 @@ export class AppService {
         visitCount: {
           increment: 1,
         },
+        lastUsedAt: new Date(),
       },
     });
-    return this.formatLink(link.redirectUrl);
+    return redirectResponse(this.formatLink(link.redirectUrl));
   }
 }

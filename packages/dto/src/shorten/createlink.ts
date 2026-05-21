@@ -13,5 +13,18 @@ export const linkDtoSchema = z.object({
     customAlias: z.string().optional().describe("The custom alias for the link."),
 });
 
+export const linkResponseDtoScheme = z.object({
+    id: z.number().describe("The ID of the link."),
+    shortCode: z.string().describe("The short code of the link."),
+    redirectUrl: z.string().describe("The actual URL to redirect to."),
+    expiration: z.date().nullable().describe("The date and time when the link expires."),
+    maxVisits: z.number().nullable().describe("The maximum number of visits the link can have."),
+    visitCount: z.number().describe("The number of visits the link has had."),
+    createdAt: z.date().describe("The date and time when the link was created."),
+    lastUsedAt: z.date().nullable().describe("The date and time when the link was last used."),
+    userId: z.number().nullable().describe("The ID of the user who created the link."),
+});
+export type LinkResponceDto =
+    z.infer<typeof linkResponseDtoScheme>;
 export type CreateLinkDto =
     z.infer<typeof linkDtoSchema>;

@@ -1,5 +1,5 @@
 import { Body, Controller, Post, HttpCode, HttpStatus, Get, Req, UseGuards, createParamDecorator, ExecutionContext } from '@nestjs/common';
-import { AuthService } from './auth.service';
+import { AbstructUser, AuthService } from './auth.service';
 import { RegisterDto } from './dto/register.dto';
 import { LoginDto } from './dto/login.dto';
 import { JwtAuthGuard } from './guards/jwt-auth.guard';
@@ -10,7 +10,7 @@ import { JwtAuthGuard } from './guards/jwt-auth.guard';
 export const GetUser = createParamDecorator(
     (data, ctx: ExecutionContext) => {
         const req = ctx.switchToHttp().getRequest();
-        return req.user;
+        return req.user as AbstructUser;
     },
 );
 /**
