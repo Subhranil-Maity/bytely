@@ -31,7 +31,7 @@ export default function HomePage() {
     setLoading(true);
     try {
       const result = await linksApi.create({ redirectUrl: url }, token);
-      setShortLink({ slug: result.slug, expiresAt: result.expiresAt });
+      setShortLink({ slug: result.shortCode, expiresAt: result.expiration || undefined });
       setUrl("");
       toast("Link shortened successfully!", "success");
     } catch (err: unknown) {

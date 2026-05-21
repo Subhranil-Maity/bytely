@@ -23,6 +23,10 @@ export default function DashboardPage() {
 
   const [links, setLinks] = useState<LinkRecord[]>([]);
   const [loading, setLoading] = useState(true);
+  const [fetching, setFetching] = useState(false);
+  const [total, setTotal] = useState(0);
+  const [skip, setSkip] = useState(0);
+  const [take, setTake] = useState(10);
   const [search, setSearch] = useState("");
   const [sortKey, setSortKey] = useState<SortKey>("createdAt");
   const [sortDir, setSortDir] = useState<SortDir>("desc");
@@ -52,16 +56,18 @@ export default function DashboardPage() {
 
   const fetchLinks = useCallback(async () => {
     if (!token) return;
-    setLoading(true);
+    setFetching(true);
     try {
-      const data = await linksApi.getAll(token);
-      setLinks(data);
+      const response = await linksApi.getLinks(token, skip, take);
+      setLinks(response.links);
+      setTotal(response.total);
     } catch {
       toast("Failed to load links", "error");
     } finally {
       setLoading(false);
+      setFetching(false);
     }
-  }, [token, toast]);
+  }, [token, toast, skip, take]);
 
   useEffect(() => {
     if (authLoading) return;
@@ -147,7 +153,11 @@ export default function DashboardPage() {
       toast("Link created!", "success");
       setCreateOpen(false);
       resetCreateForm();
-      fetchLinks();
+      if (skip === 0) {
+        fetchLinks();
+      } else {
+        setSkip(0);
+      }
     } catch (err: unknown) {
       toast(err instanceof Error ? err.message : "Failed to create link", "error");
     } finally {
@@ -161,7 +171,12 @@ export default function DashboardPage() {
       await linksApi.delete(deleteSlug, token);
       toast("Link deleted", "success");
       setDeleteSlug(null);
-      fetchLinks();
+      const newTotal = total - 1;
+      if (skip >= newTotal && skip > 0) {
+        setSkip(Math.max(0, skip - take));
+      } else {
+        fetchLinks();
+      }
     } catch (err: unknown) {
       toast(err instanceof Error ? err.message : "Failed to delete", "error");
     }
@@ -268,7 +283,7 @@ export default function DashboardPage() {
             Dashboard
           </h1>
           <p style={{ fontSize: "0.875rem", color: "var(--color-text-secondary)", marginTop: "4px" }}>
-            {links.length} link{links.length !== 1 ? "s" : ""} · {links.reduce((a, l) => a + l.visitCount, 0)} total visits
+            {total} total link{total !== 1 ? "s" : ""} · {links.reduce((a, l) => a + l.visitCount, 0)} visit{links.reduce((a, l) => a + l.visitCount, 0) !== 1 ? "s" : ""} on this page
           </p>
         </div>
         <Button
@@ -375,7 +390,16 @@ export default function DashboardPage() {
           </div>
         </Card>
       ) : (
-        <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
+        <div
+          style={{
+            display: "flex",
+            flexDirection: "column",
+            gap: "12px",
+            opacity: fetching ? 0.6 : 1,
+            transition: "opacity 0.2s ease",
+            pointerEvents: fetching ? "none" : "auto",
+          }}
+        >
           {sortedLinks.map((link, i) => {
             const status = getLinkStatus(link);
             return (
@@ -527,6 +551,90 @@ export default function DashboardPage() {
               </Card>
             );
           })}
+        </div>
+      )}
+
+      {/* Pagination controls */}
+      {total > 0 && (
+        <div
+          style={{
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            marginTop: "24px",
+            padding: "16px 20px",
+            backgroundColor: "var(--color-bg-surface)",
+            border: "1px solid var(--color-border-subtle)",
+            borderRadius: "var(--radius-lg)",
+            animation: "slide-up 0.5s ease-out 0.2s both",
+            flexWrap: "wrap",
+            gap: "16px",
+          }}
+        >
+          <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
+            <span style={{ fontSize: "0.875rem", color: "var(--color-text-secondary)" }}>
+              Show
+            </span>
+            <select
+              value={take}
+              onChange={(e) => {
+                const newTake = parseInt(e.target.value);
+                setTake(newTake);
+                setSkip(0);
+              }}
+              style={{
+                backgroundColor: "var(--color-bg-surface)",
+                color: "var(--color-text-primary)",
+                border: "1px solid var(--color-border-subtle)",
+                borderRadius: "var(--radius-md)",
+                padding: "6px 12px",
+                fontSize: "0.875rem",
+                cursor: "pointer",
+                outline: "none",
+                transition: "border-color 0.2s ease",
+              }}
+            >
+              {[5, 10, 20, 50].map((size) => (
+                <option key={size} value={size}>
+                  {size} per page
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+            <Button
+              variant="secondary"
+              size="sm"
+              disabled={skip === 0 || fetching}
+              onClick={() => setSkip(Math.max(0, skip - take))}
+              icon={
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
+                  <line x1="19" y1="12" x2="5" y2="12" />
+                  <polyline points="12 19 5 12 12 5" />
+                </svg>
+              }
+            >
+              Previous
+            </Button>
+            <span style={{ fontSize: "0.875rem", color: "var(--color-text-secondary)", minWidth: "100px", textAlign: "center" }}>
+              Page {Math.floor(skip / take) + 1} of {Math.max(1, Math.ceil(total / take))}
+            </span>
+            <Button
+              variant="secondary"
+              size="sm"
+              disabled={skip + take >= total || fetching}
+              onClick={() => setSkip(skip + take)}
+              icon={
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
+                  <line x1="5" y1="12" x2="19" y2="12" />
+                  <polyline points="12 5 19 12 12 19" />
+                </svg>
+              }
+            >
+              Next
+            </Button>
+          </div>
         </div>
       )}
 

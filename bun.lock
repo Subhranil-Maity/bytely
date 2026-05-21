@@ -91,6 +91,7 @@
       "name": "web",
       "version": "0.1.0",
       "dependencies": {
+        "@repo/dto": "*",
         "@repo/ui": "*",
         "@tailwindcss/postcss": "^4.3.0",
         "next": "16.2.0",

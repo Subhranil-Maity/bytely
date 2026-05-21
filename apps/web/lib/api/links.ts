@@ -1,30 +1,23 @@
 import { request } from "./client";
 
-export interface CreateLinkPayload {
-  redirectUrl: string;
-  expiresAt?: string;
-  maxVisits?: number;
-  password?: string;
-  customAlias?: string;
-}
+import type { CreateLinkDto, LinkResponceDto } from "@repo/dto/shorten/createlink";
 
-export interface LinkRecord {
-  id: number;
-  shortCode: string;
-  redirectUrl: string;
+export type CreateLinkPayload = CreateLinkDto;
+
+export type LinkRecord = Omit<LinkResponceDto, "expiration" | "createdAt" | "lastUsedAt"> & {
   expiration: string | null;
-  passwordHash: string | null;
-  maxVisits: number | null;
-  visitCount: number;
   createdAt: string;
   lastUsedAt: string | null;
-  userId: number | null;
-}
+};
 
-export interface CreateLinkResponse {
-  slug: string;
-  redirectUrl: string;
-  expiresAt?: string;
+export type CreateLinkResponse = LinkRecord;
+
+export interface PagedLinksResponse {
+  skip: number;
+  take: number;
+  links: LinkRecord[];
+  total: number;
+  nextCursor: number | null;
 }
 
 export const linksApi = {
@@ -35,8 +28,8 @@ export const linksApi = {
       token,
     }),
 
-  getAll: (token: string) =>
-    request<LinkRecord[]>("/shorten/all", { token }),
+  getLinks: (token: string, skip: number, take: number) =>
+    request<PagedLinksResponse>(`/shorten/getLinks?skip=${skip}&take=${take}`, { token }),
 
   delete: (slug: string, token: string) =>
     request<{ message: string }>(`/shorten/${slug}`, {

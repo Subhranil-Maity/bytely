@@ -1,19 +1,15 @@
 import { request } from "./client";
 
-export interface LoginPayload {
-  userName: string;
-  password: string;
-}
+import type { LoginDto, LoginResponseDto } from "@repo/dto/auth/login";
+import type { RegisterDto, RegisterResponceDto } from "@repo/dto/auth/register";
 
-export interface RegisterPayload {
-  userName: string;
-  password: string;
-}
+export type LoginPayload = LoginDto;
+export type RegisterPayload = RegisterDto;
+export type LoginResponse = LoginResponseDto;
 
-export interface LoginResponse {
-  access_token: string;
-  userid: number;
-}
+export type RegisterResponse = Omit<RegisterResponceDto, "createdAt"> & {
+  createdAt: string;
+};
 
 export interface WhoamiResponse {
   userId: number;
@@ -25,7 +21,7 @@ export const authApi = {
     request<LoginResponse>("/auth/login", { method: "POST", body: data }),
 
   register: (data: RegisterPayload) =>
-    request<{ id: number; userName: string }>("/auth/register", {
+    request<RegisterResponse>("/auth/register", {
       method: "POST",
       body: data,
     }),
