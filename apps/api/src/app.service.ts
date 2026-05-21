@@ -50,7 +50,7 @@ export class AppService {
     if (link == null) {
       return LinkNotFoundResponse;
     }
-    if (link.maxVisits != null && link.visitCount >= link.maxVisits) {
+    if (link.maxVisits != null && link.visitCount > link.maxVisits) {
       return LinkExpiredResponse;
     }
     if (link.expiration != null && link.expiration < new Date()) {

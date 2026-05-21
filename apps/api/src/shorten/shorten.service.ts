@@ -158,6 +158,8 @@ export class ShortenService {
                 shortCode: slug,
                 redirectUrl: createLinkDto.redirectUrl,
                 expiration: createLinkDto.expiresAt,
+                maxVisits: createLinkDto.maxVisits,
+                passwordHash: createLinkDto.password,
                 userId: userId,
             }
         })
