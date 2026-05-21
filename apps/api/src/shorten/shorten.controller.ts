@@ -42,4 +42,10 @@ export class ShortenController {
     async getAllLinks(@GetUser() user: any) {
         return await this.shortenService.getAllLinks(user.userId)
     }
+
+    @Get('/customAliasAvailable/:slug')
+    @UseGuards(JwtAuthGuard)
+    async CustomAliasAvailable(@GetUser() user: any, @Param("slug") slug: string) {
+        return await this.shortenService.customAliasAvailable(slug, user.userId);
+    }
 }

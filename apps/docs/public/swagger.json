@@ -177,6 +177,29 @@
           "Shorten"
         ]
       }
+    },
+    "/shorten/customAliasAvailable/{slug}": {
+      "get": {
+        "operationId": "ShortenController_CustomAliasAvailable",
+        "parameters": [
+          {
+            "name": "slug",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Shorten"
+        ]
+      }
     }
   },
   "info": {
@@ -261,6 +284,11 @@
             "type": "string",
             "minLength": 4,
             "maxLength": 100,
+            "x-nestjs_zod-uses-3-point-1-syntax": true
+          },
+          "customAlias": {
+            "description": "The custom alias for the link.",
+            "type": "string",
             "x-nestjs_zod-uses-3-point-1-syntax": true
           }
         },

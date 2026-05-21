@@ -10,6 +10,7 @@ export const linkDtoSchema = z.object({
         .optional()
         .describe("The maximum number of visits the link can have."),
     password: z.string().min(4).max(100).optional().describe("The password for the link."),
+    customAlias: z.string().optional().describe("The custom alias for the link."),
 });
 
 export type CreateLinkDto =

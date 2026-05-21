@@ -7,6 +7,15 @@ import { PrismaService } from 'src/prisma/prisma.service';
  */
 @Injectable()
 export class ShortenService {
+    async customAliasAvailable(slug: string, userId: number) {
+        const link = await this.prisma.shortMapping.findFirst({
+            where: {
+                userId: userId,
+                shortCode: slug
+            }
+        });
+        return { isAvailable: !link };
+    }
     constructor(
         private prisma: PrismaService,
     ) { }
@@ -90,8 +99,11 @@ export class ShortenService {
      * @returns Details of the created shortened link.
      */
     async create(createLinkDto: LinkDto, userId: number | null) {
-        const slug = Math.random().toString(36).substring(2, 8);
+        let slug = Math.random().toString(36).substring(2, 8);
         if (userId != null) {
+            if(createLinkDto.customAlias){
+                slug = createLinkDto.customAlias
+            }
             return await this.createFineLink(createLinkDto, userId, slug);
         } else {
             return await this.createBasicOneDayLink(createLinkDto.redirectUrl, slug);

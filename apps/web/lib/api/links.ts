@@ -5,6 +5,7 @@ export interface CreateLinkPayload {
   expiresAt?: string;
   maxVisits?: number;
   password?: string;
+  customAlias?: string;
 }
 
 export interface LinkRecord {
@@ -47,6 +48,11 @@ export const linksApi = {
     request<LinkRecord>(`/shorten/${slug}`, {
       method: "PUT",
       body: data,
+      token,
+    }),
+
+  checkAlias: (slug: string, token: string) =>
+    request<{ isAvailable: boolean }>(`/shorten/customAliasAvailable/${slug}`, {
       token,
     }),
 };

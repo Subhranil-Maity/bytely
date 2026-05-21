@@ -39,6 +39,9 @@ export default function DashboardPage() {
   const [newMaxVisits, setNewMaxVisits] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [creating, setCreating] = useState(false);
+  const [newCustomAlias, setNewCustomAlias] = useState("");
+  const [aliasAvailable, setAliasAvailable] = useState<boolean | null>(null);
+  const [checkingAlias, setCheckingAlias] = useState(false);
 
   // Edit form
   const [editUrl, setEditUrl] = useState("");
@@ -68,6 +71,27 @@ export default function DashboardPage() {
     }
     fetchLinks();
   }, [isAuthenticated, authLoading, router, fetchLinks]);
+
+  useEffect(() => {
+    if (!newCustomAlias.trim() || !token) {
+      setAliasAvailable(null);
+      return;
+    }
+
+    const handler = setTimeout(async () => {
+      setCheckingAlias(true);
+      try {
+        const res = await linksApi.checkAlias(newCustomAlias.trim(), token);
+        setAliasAvailable(res.isAvailable);
+      } catch {
+        setAliasAvailable(null);
+      } finally {
+        setCheckingAlias(false);
+      }
+    }, 500);
+
+    return () => clearTimeout(handler);
+  }, [newCustomAlias, token]);
 
   // Sort & filter
   const sortedLinks = useMemo(() => {
@@ -108,12 +132,17 @@ export default function DashboardPage() {
 
   const handleCreate = async () => {
     if (!newUrl.trim() || !token) return;
+    if (newCustomAlias.trim() && aliasAvailable === false) {
+      toast("Custom alias is not available", "error");
+      return;
+    }
     setCreating(true);
     try {
       const payload: CreateLinkPayload = { redirectUrl: newUrl };
       if (newExpires) payload.expiresAt = new Date(newExpires).toISOString();
       if (newMaxVisits) payload.maxVisits = parseInt(newMaxVisits);
       if (newPassword) payload.password = newPassword;
+      if (newCustomAlias.trim()) payload.customAlias = newCustomAlias.trim();
       await linksApi.create(payload, token);
       toast("Link created!", "success");
       setCreateOpen(false);
@@ -171,6 +200,9 @@ export default function DashboardPage() {
     setNewExpires("");
     setNewMaxVisits("");
     setNewPassword("");
+    setNewCustomAlias("");
+    setAliasAvailable(null);
+    setCheckingAlias(false);
   };
 
   const copyLink = async (slug: string) => {
@@ -517,6 +549,50 @@ export default function DashboardPage() {
               </svg>
             }
           />
+          <Input
+            label="Custom Alias (optional)"
+            placeholder="my-custom-slug"
+            value={newCustomAlias}
+            onChange={(e) => setNewCustomAlias(e.target.value.replace(/[^a-zA-Z0-9-_]/g, ""))}
+            error={
+              aliasAvailable === false
+                ? "This alias is already taken."
+                : undefined
+            }
+            icon={
+              checkingAlias ? (
+                <div
+                  style={{
+                    width: "14px",
+                    height: "14px",
+                    borderRadius: "50%",
+                    border: "1.5px solid var(--color-accent)",
+                    borderTopColor: "transparent",
+                    animation: "spin 1s linear infinite",
+                  }}
+                />
+              ) : aliasAvailable === true ? (
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--color-success)" strokeWidth="3" strokeLinecap="round">
+                  <polyline points="20 6 9 17 4 12" />
+                </svg>
+              ) : aliasAvailable === false ? (
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--color-danger)" strokeWidth="3" strokeLinecap="round">
+                  <line x1="18" y1="6" x2="6" y2="18" />
+                  <line x1="6" y1="6" x2="18" y2="18" />
+                </svg>
+              ) : (
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+                  <path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z" />
+                  <line x1="7" y1="7" x2="7.01" y2="7" />
+                </svg>
+              )
+            }
+          />
+          {aliasAvailable === true && (
+            <p style={{ fontSize: "0.75rem", color: "var(--color-success)", marginTop: "-10px", paddingLeft: "2px" }}>
+              ✓ Custom alias is available!
+            </p>
+          )}
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "12px" }}>
             <Input
               label="Expires at"

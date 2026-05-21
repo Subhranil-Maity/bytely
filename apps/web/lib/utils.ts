@@ -10,7 +10,6 @@ export async function copyToClipboard(text: string): Promise<boolean> {
       console.error("Failed to copy using navigator.clipboard", err);
     }
   }
-
   // Fallback method for non-secure contexts (e.g. http://vanguard.local:3000)
   try {
     const textArea = document.createElement("textarea");
