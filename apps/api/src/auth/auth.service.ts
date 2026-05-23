@@ -97,4 +97,5 @@ export class AuthService {
 
         return sucessResponse(loginResponseDtoSchema.parse({ access_token: token, userid: safeUser.id }), 200);
     }
+
 }

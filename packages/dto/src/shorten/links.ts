@@ -10,3 +10,18 @@ export const pagedGetLinksResponseSchema = z.object({
 })
 
 export type PagedGetLinksResponseDto = z.infer<typeof pagedGetLinksResponseSchema>;
+
+export const verifySlugSchema = z.object({
+    slug: z.string().describe("The short code for the link."),
+    password: z.string().describe("The password for the link."),
+})
+
+export type VerifySlugDto = z.infer<typeof verifySlugSchema>;
+
+export const verifySlugResponseSchema = z.object({
+    success: z.boolean().describe("The status of the verification."),
+    data: z.string().nullable().describe("The data of the verification."),
+    error: z.string().nullable().describe("The error of the verification."),
+})
+
+export type VerifySlugResponseDto = z.infer<typeof verifySlugResponseSchema>;

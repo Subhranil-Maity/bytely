@@ -15,6 +15,7 @@ export default function LoginPage() {
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const [errors, setErrors] = useState<{ userName?: string; password?: string }>({});
+  const [formError, setFormError] = useState<string | null>(null);
   const { login } = useAuth();
   const { toast } = useToast();
   const router = useRouter();
@@ -31,13 +32,16 @@ export default function LoginPage() {
     e.preventDefault();
     if (!validate()) return;
     setLoading(true);
+    setFormError(null);
     try {
       const res = await authApi.login({ userName, password });
       login(res.access_token);
       toast("Welcome back!", "success");
       router.push("/dashboard");
     } catch (err: unknown) {
-      toast(err instanceof Error ? err.message : "Login failed", "error");
+      const msg = err instanceof Error ? err.message : "Login failed";
+      setFormError(msg);
+      toast(msg, "error");
     } finally {
       setLoading(false);
     }
@@ -65,6 +69,28 @@ export default function LoginPage() {
 
         <Card padding="lg">
           <form onSubmit={handleSubmit} style={{ display: "flex", flexDirection: "column", gap: "20px" }}>
+            {formError && (
+              <div
+                style={{
+                  padding: "10px 12px",
+                  borderRadius: "var(--radius-md)",
+                  backgroundColor: "rgba(248,113,113,0.1)",
+                  border: "1px solid rgba(248,113,113,0.2)",
+                  color: "var(--color-danger)",
+                  fontSize: "0.875rem",
+                  display: "flex",
+                  alignItems: "center",
+                  gap: "8px",
+                }}
+              >
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+                  <circle cx="12" cy="12" r="10" />
+                  <line x1="12" y1="8" x2="12" y2="12" />
+                  <line x1="12" y1="16" x2="12.01" y2="16" />
+                </svg>
+                {formError}
+              </div>
+            )}
             <Input
               label="Username"
               placeholder="Enter your username"

@@ -6,7 +6,7 @@ import { JwtAuthGuard } from 'src/auth/guards/jwt-auth.guard';
 import { GetUser } from 'src/auth/auth.controller';
 import type { AbstructUser } from 'src/auth/auth.service';
 import type { ApiReturnDataPromise } from 'src/response.interceptor';
-import { PagedGetLinksResponseDto } from './dto/link.dto';
+import { PagedGetLinksResponseDto, VerifySlugDto } from './dto/link.dto';
 
 /**
  * Controller handling endpoints for creating shortened URLs.
@@ -60,5 +60,11 @@ export class ShortenController {
     @UseGuards(JwtAuthGuard)
     async CustomAliasAvailable(@GetUser() user: any, @Param("slug") slug: string) {
         return await this.shortenService.customAliasAvailable(slug, user.userId);
+    }
+
+    @Post("verify")
+    @UseGuards(OptionalJwtAuthGuard)
+    async verify(@Body() body: VerifySlugDto, @GetUser() user: AbstructUser | null) {
+        return await this.shortenService.verify(body, user);
     }
 }

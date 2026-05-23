@@ -1,6 +1,7 @@
 import { request } from "./client";
 
 import type { CreateLinkDto, LinkResponceDto } from "@repo/dto/shorten/createlink";
+import type { VerifySlugResponseDto } from "@repo/dto/shorten/links";
 
 export type CreateLinkPayload = CreateLinkDto;
 
@@ -46,6 +47,13 @@ export const linksApi = {
 
   checkAlias: (slug: string, token: string) =>
     request<{ isAvailable: boolean }>(`/shorten/customAliasAvailable/${slug}`, {
+      token,
+    }),
+
+  verify: (data: { slug: string; password: string }, token?: string | null) =>
+    request<VerifySlugResponseDto>("/shorten/verify", {
+      method: "POST",
+      body: data,
       token,
     }),
 };

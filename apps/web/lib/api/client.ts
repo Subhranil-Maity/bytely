@@ -1,4 +1,4 @@
-const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3000";
+const API_BASE = process.env.NEXT_PUBLIC_BACKEND_URL || "http://localhost:3000";
 
 type RequestOptions = {
   method?: string;
@@ -46,6 +46,7 @@ async function request<T>(endpoint: string, options: RequestOptions = {}): Promi
     }
     const msg =
       (errorData as { message?: string })?.message ||
+      (errorData as { error?: string })?.error ||
       `Request failed with status ${res.status}`;
     throw new ApiError(msg, res.status, errorData);
   }

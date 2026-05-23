@@ -245,6 +245,30 @@
           "Shorten"
         ]
       }
+    },
+    "/shorten/verify": {
+      "post": {
+        "operationId": "ShortenController_verify",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VerifySlugDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Shorten"
+        ]
+      }
     }
   },
   "info": {
@@ -339,6 +363,23 @@
         },
         "required": [
           "redirectUrl"
+        ]
+      },
+      "VerifySlugDto": {
+        "type": "object",
+        "properties": {
+          "slug": {
+            "type": "string",
+            "description": "The short code for the link."
+          },
+          "password": {
+            "type": "string",
+            "description": "The password for the link."
+          }
+        },
+        "required": [
+          "slug",
+          "password"
         ]
       }
     }

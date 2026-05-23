@@ -3,6 +3,8 @@ import { PrismaService } from './prisma/prisma.service';
 import { ApiReturnData, ApiReturnDataPromise, LinkExpiredResponse, LinkNotFoundResponse, redirectResponse } from './response.interceptor';
 import { waitForDebugger } from 'inspector';
 
+const frontendBaseUrl = process.env.FRONTEND_URL || 'http://localhost:4000';
+
 /**
  * Service handling core application logic, such as URL redirection.
  */
@@ -50,15 +52,16 @@ export class AppService {
     if (link == null) {
       return LinkNotFoundResponse;
     }
+    if (link.passwordHash != null) {
+      return redirectResponse(frontendBaseUrl + '/verify?slug=' + slug);
+    }
     if (link.maxVisits != null && link.visitCount > link.maxVisits) {
       return LinkExpiredResponse;
     }
     if (link.expiration != null && link.expiration < new Date()) {
       return LinkExpiredResponse;
     }
-    if (link.passwordHash != null) {
-      throw new NotImplementedException('Password protected links are not implemented yet');
-    }
+    
     await this.prisma.shortMapping.update({
       where: {
         shortCode: slug

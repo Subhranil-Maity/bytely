@@ -1,8 +1,9 @@
-import { Body, Controller, Post, HttpCode, HttpStatus, Get, Req, UseGuards, createParamDecorator, ExecutionContext } from '@nestjs/common';
+import { Body, Controller, Post, HttpCode, HttpStatus, Get, Req, UseGuards, createParamDecorator, ExecutionContext, Query } from '@nestjs/common';
 import { AbstructUser, AuthService } from './auth.service';
 import { RegisterDto } from './dto/register.dto';
 import { LoginDto } from './dto/login.dto';
 import { JwtAuthGuard } from './guards/jwt-auth.guard';
+import { OptionalJwtAuthGuard } from './guards/optional-jwt-auth.guard';
 
 /**
  * Custom decorator to extract the user object from the request context.

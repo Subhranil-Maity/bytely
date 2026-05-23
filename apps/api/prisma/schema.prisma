@@ -17,15 +17,36 @@ model User {
 }
 
 model ShortMapping {
-  id           Int       @id @default(autoincrement())
-  shortCode    String    @unique
+  id           Int                  @id @default(autoincrement())
+  shortCode    String               @unique
   redirectUrl  String
   expiration   DateTime?
   passwordHash String?
   maxVisits    Int?
-  visitCount   Int       @default(0)
-  createdAt    DateTime  @default(now())
+  visitCount   Int                  @default(0)
+  createdAt    DateTime             @default(now())
   lastUsedAt   DateTime?
   userId       Int?
-  user         User?     @relation(fields: [userId], references: [id])
+  user         User?                @relation(fields: [userId], references: [id])
+  analytics    ShortLinkAnalytics[]
+}
+
+model ShortLinkAnalytics {
+  id             Int          @id @default(autoincrement())
+  shortMappingId Int          @unique
+  shortMapping   ShortMapping @relation(fields: [shortMappingId], references: [id], onDelete: Cascade)
+  timestamp      DateTime     @default(now())
+  ip             String?
+  userAgent      String?
+  country        String?
+  city           String?
+  referrer       String?
+  deviceType     String?
+  os             String?
+  browser        String?
+  osVersion      String?
+  deviceModel    String?
+  language       String?
+  browserVersion String?
+  timezone       String?
 }

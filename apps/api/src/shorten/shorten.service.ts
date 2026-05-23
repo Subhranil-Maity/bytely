@@ -1,17 +1,79 @@
 import { Injectable, Logger } from '@nestjs/common';
+import * as bcrypt from 'bcrypt';
 import { LinkDto, LinkResponceDto } from './dto/createlink.dto';
 import { PrismaService } from 'src/prisma/prisma.service';
-import { ApiReturnData, ApiReturnDataPromise, errorResponse, LinkNotFoundResponse, sucessResponse } from 'src/response.interceptor';
+import { ApiReturnData, ApiReturnDataPromise, errorResponse, LinkNotFoundResponse, LinkExpiredResponse, sucessResponse } from 'src/response.interceptor';
 import { linkResponseDtoScheme } from '@repo/dto/shorten/createlink';
-import { PagedGetLinksResponseDto } from './dto/link.dto';
-import { pagedGetLinksResponseSchema } from '@repo/dto/shorten/links';
-
+import { PagedGetLinksResponseDto, VerifySlugDto, VerifySlugResponseDto } from './dto/link.dto';
+import { pagedGetLinksResponseSchema, verifySlugResponseSchema } from '@repo/dto/shorten/links';
+import { AbstructUser } from 'src/auth/auth.service';
 
 /**
  * Service responsible for the core logic of URL shortening and management.
  */
 @Injectable()
 export class ShortenService {
+    async verify(body: VerifySlugDto, user: AbstructUser | null): ApiReturnDataPromise<VerifySlugResponseDto> {
+        const link = await this.prisma.shortMapping.findFirst({
+            where: {
+                shortCode: body.slug,
+            }
+        });
+        if (link == null) {
+            return LinkNotFoundResponse;
+        }
+        if (link.maxVisits != null && link.visitCount >= link.maxVisits) {
+            return LinkExpiredResponse;
+        }
+        if (link.expiration != null && link.expiration < new Date()) {
+            return LinkExpiredResponse;
+        }
+        if (link.passwordHash == null) {
+            await this.prisma.shortMapping.update({
+                where: { shortCode: body.slug },
+                data: {
+                    visitCount: { increment: 1 },
+                    lastUsedAt: new Date(),
+                },
+            });
+            return sucessResponse(verifySlugResponseSchema.parse({
+                success: true,
+                data: link.redirectUrl,
+                error: null
+            }));
+        }
+        if (user) {
+            if (link.userId == user.id) {
+                await this.prisma.shortMapping.update({
+                    where: { shortCode: body.slug },
+                    data: {
+                        visitCount: { increment: 1 },
+                        lastUsedAt: new Date(),
+                    },
+                });
+                return sucessResponse(verifySlugResponseSchema.parse({
+                    success: true,
+                    data: link.redirectUrl,
+                    error: null
+                }));
+            }
+        }
+        const isValaid = await bcrypt.compare(body.password, link.passwordHash)
+        if (isValaid) {
+            await this.prisma.shortMapping.update({
+                where: { shortCode: body.slug },
+                data: {
+                    visitCount: { increment: 1 },
+                    lastUsedAt: new Date(),
+                },
+            });
+        }
+        return sucessResponse(verifySlugResponseSchema.parse({
+            success: isValaid,
+            data: isValaid ? link.redirectUrl : null,
+            error: isValaid ? null : "Invalid password"
+        }));
+    }
     async getLinks(id: number, skip: string, take: string): ApiReturnDataPromise<PagedGetLinksResponseDto> {
         let skipNum: number;
         let takeNum: number;
@@ -29,7 +91,10 @@ export class ShortenService {
                 userId: id,
             },
             skip: skipNum,
-            take: takeNum
+            take: takeNum,
+            orderBy: {
+                createdAt: 'desc',
+            },
         });
         const total = await this.prisma.shortMapping.count({ where: { userId: id } });
         const nextCursor = skipNum + takeNum > total ? null : skipNum + takeNum;
@@ -153,20 +218,24 @@ export class ShortenService {
      * @returns Details of the created link, excluding sensitive fields like passwords.
      */
     async createFineLink(createLinkDto: LinkDto, userId: number, slug: string): ApiReturnDataPromise<LinkResponceDto> {
+        let passwordHash: string | undefined;
+        if (createLinkDto.password) {
+            passwordHash = await bcrypt.hash(createLinkDto.password, 10);
+        }
         const link = await this.prisma.shortMapping.create({
             data: {
                 shortCode: slug,
                 redirectUrl: createLinkDto.redirectUrl,
                 expiration: createLinkDto.expiresAt,
                 maxVisits: createLinkDto.maxVisits,
-                passwordHash: createLinkDto.password,
+                passwordHash: passwordHash,
                 userId: userId,
             }
         })
         if (link == null) {
             return errorResponse("Link not created", 400);
         }
-        const { passwordHash, ...safeReturn } = link
+        const { passwordHash: _, ...safeReturn } = link
         return sucessResponse(linkResponseDtoScheme.parse(safeReturn));
     }
 

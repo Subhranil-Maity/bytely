@@ -19,6 +19,7 @@ export default function RegisterPage() {
     password?: string;
     confirmPassword?: string;
   }>({});
+  const [formError, setFormError] = useState<string | null>(null);
   const { toast } = useToast();
   const router = useRouter();
 
@@ -35,12 +36,15 @@ export default function RegisterPage() {
     e.preventDefault();
     if (!validate()) return;
     setLoading(true);
+    setFormError(null);
     try {
       await authApi.register({ userName, password });
       toast("Account created! Please sign in.", "success");
       router.push("/login");
     } catch (err: unknown) {
-      toast(err instanceof Error ? err.message : "Registration failed", "error");
+      const msg = err instanceof Error ? err.message : "Registration failed";
+      setFormError(msg);
+      toast(msg, "error");
     } finally {
       setLoading(false);
     }
@@ -68,6 +72,28 @@ export default function RegisterPage() {
 
         <Card padding="lg">
           <form onSubmit={handleSubmit} style={{ display: "flex", flexDirection: "column", gap: "20px" }}>
+            {formError && (
+              <div
+                style={{
+                  padding: "10px 12px",
+                  borderRadius: "var(--radius-md)",
+                  backgroundColor: "rgba(248,113,113,0.1)",
+                  border: "1px solid rgba(248,113,113,0.2)",
+                  color: "var(--color-danger)",
+                  fontSize: "0.875rem",
+                  display: "flex",
+                  alignItems: "center",
+                  gap: "8px",
+                }}
+              >
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+                  <circle cx="12" cy="12" r="10" />
+                  <line x1="12" y1="8" x2="12" y2="12" />
+                  <line x1="12" y1="16" x2="12.01" y2="16" />
+                </svg>
+                {formError}
+              </div>
+            )}
             <Input
               label="Username"
               placeholder="Choose a username"

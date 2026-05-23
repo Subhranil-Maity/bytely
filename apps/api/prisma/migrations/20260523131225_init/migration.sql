@@ -13,7 +13,7 @@ CREATE TABLE "ShortMapping" (
     "id" SERIAL NOT NULL,
     "shortCode" TEXT NOT NULL,
     "redirectUrl" TEXT NOT NULL,
-    "expiration" BIGINT,
+    "expiration" TIMESTAMP(3),
     "passwordHash" TEXT,
     "maxVisits" INTEGER,
     "visitCount" INTEGER NOT NULL DEFAULT 0,
