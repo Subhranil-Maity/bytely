@@ -14,4 +14,7 @@ export class CacheService {
   async set<T>(key: string, value: T, ttlSeconds: number): Promise<void> {
     await this.redis.set(key, JSON.stringify(value), 'EX', ttlSeconds);
   }
+  async del(key: string): Promise<void> {
+    await this.redis.del(key);
+  }
 }

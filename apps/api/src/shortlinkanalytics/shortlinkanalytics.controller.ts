@@ -15,6 +15,7 @@ export class ShortlinkanalyticsController {
         @GetUser() user: AbstructUser,
         @Param("slug") slug: string,
     ): ApiReturnDataPromise<AnalyticsResponceDto> {
+        console.log(user, slug);
         return await this.shortlinkanalyticsService.getAnalytics(user.id, slug);
     }
 }

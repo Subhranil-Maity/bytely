@@ -282,9 +282,35 @@ export default function DashboardPage() {
           <h1 style={{ fontSize: "1.5rem", fontWeight: 700, color: "var(--color-text-primary)", margin: 0 }}>
             Dashboard
           </h1>
-          <p style={{ fontSize: "0.875rem", color: "var(--color-text-secondary)", marginTop: "4px" }}>
-            {total} total link{total !== 1 ? "s" : ""} · {links.reduce((a, l) => a + l.visitCount, 0)} visit{links.reduce((a, l) => a + l.visitCount, 0) !== 1 ? "s" : ""} on this page
-          </p>
+          <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "10px", marginTop: "6px" }}>
+            <span style={{ fontSize: "0.875rem", color: "var(--color-text-secondary)" }}>
+              {total} total link{total !== 1 ? "s" : ""} · {links.reduce((a, l) => a + l.visitCount, 0)} visit{links.reduce((a, l) => a + l.visitCount, 0) !== 1 ? "s" : ""} on this page
+            </span>
+            <span
+              style={{
+                display: "inline-flex",
+                alignItems: "center",
+                gap: "4px",
+                fontSize: "0.75rem",
+                color: "var(--color-text-muted)",
+                backgroundColor: "var(--color-bg-surface)",
+                padding: "2px 8px",
+                borderRadius: "999px",
+                border: "1px solid var(--color-border-subtle)",
+              }}
+            >
+              <span
+                style={{
+                  width: "5px",
+                  height: "5px",
+                  borderRadius: "50%",
+                  backgroundColor: "var(--color-warning)",
+                  animation: "pulse 2s infinite",
+                }}
+              />
+              The Data here Updates Every 10 Mins
+            </span>
+          </div>
         </div>
         <Button
           variant="primary"

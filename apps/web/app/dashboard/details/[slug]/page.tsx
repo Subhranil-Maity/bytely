@@ -659,6 +659,39 @@ export default function LinkDetailsPage() {
         </div>
       </Card>
 
+      {/* Update notification indicator */}
+      <div
+        style={{
+          display: "flex",
+          alignItems: "center",
+          gap: "8px",
+          marginBottom: "24px",
+          padding: "10px 16px",
+          backgroundColor: "var(--color-bg-surface)",
+          border: "1px solid var(--color-border-subtle)",
+          borderRadius: "var(--radius-md)",
+          fontSize: "0.8125rem",
+          color: "var(--color-text-secondary)",
+          width: "fit-content",
+        }}
+      >
+        <span
+          style={{
+            display: "inline-block",
+            width: "6px",
+            height: "6px",
+            borderRadius: "50%",
+            backgroundColor: "var(--color-warning)",
+            animation: "pulse 2s infinite",
+          }}
+        />
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" style={{ color: "var(--color-text-muted)" }}>
+          <circle cx="12" cy="12" r="10" />
+          <polyline points="12 6 12 12 16 14" />
+        </svg>
+        <span>The Data here Updates Every 10 Mins</span>
+      </div>
+
       {/* KPI Cards Row */}
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: "20px", marginBottom: "32px" }}>
         <Card padding="md" style={{ display: "flex", alignItems: "center", gap: "20px" }}>

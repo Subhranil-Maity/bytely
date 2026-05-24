@@ -2,6 +2,10 @@ import { Injectable, NotFoundException, NotImplementedException } from '@nestjs/
 import { PrismaService } from './prisma/prisma.service';
 import { ApiReturnData, ApiReturnDataPromise, LinkExpiredResponse, LinkNotFoundResponse, redirectResponse } from './response.interceptor';
 import { waitForDebugger } from 'inspector';
+import { CacheService } from './redis/cache.service';
+import { RedirectCacheableObject } from './cache';
+import { RedirectCacheKey } from './redis/cache-keys';
+import { channel } from 'diagnostics_channel';
 
 const frontendBaseUrl = process.env.FRONTEND_URL || 'http://localhost:4000';
 
@@ -12,16 +16,14 @@ const frontendBaseUrl = process.env.FRONTEND_URL || 'http://localhost:4000';
 export class AppService {
   constructor(
     private prisma: PrismaService,
+    private cacheService: CacheService,
   ) { }
   /**
    * Returns a basic greeting message.
    * @returns A hello world string.
    */
   rootResponce(): ApiReturnData<string> {
-    return {
-      data: 'Hello World!',
-      status: 200
-    };
+    return redirectResponse(frontendBaseUrl);
   }
   /**
    * Formats a URL by ensuring it has a protocol scheme.
@@ -44,6 +46,29 @@ export class AppService {
    * @throws NotImplementedException if the link is password protected.
    */
   async getLink(slug: string): ApiReturnDataPromise<undefined> {
+    const now = new Date();
+    const cachedData =
+      await this.cacheService.get<RedirectCacheableObject>(
+        RedirectCacheKey.build(slug),
+      );
+    if (cachedData != null) {
+      if (cachedData.expiry && cachedData.expiry < now) {
+        await this.cacheService.del(RedirectCacheKey.build(slug));
+        return LinkExpiredResponse;
+      }
+
+      const canDirectRedirect =
+        !cachedData.hasPassword &&
+        !cachedData.hasMaxVisits;
+
+      if (canDirectRedirect) {
+        void this.incrementVisit(slug);
+
+        return redirectResponse(
+          this.formatLink(cachedData.redirectUrl),
+        );
+      }
+    }
     const link = await this.prisma.shortMapping.findFirst({
       where: {
         shortCode: slug
@@ -58,11 +83,20 @@ export class AppService {
     if (link.maxVisits != null && link.visitCount > link.maxVisits) {
       return LinkExpiredResponse;
     }
-    if (link.expiration != null && link.expiration < new Date()) {
+    if (link.expiration != null && link.expiration < now) {
       return LinkExpiredResponse;
     }
-    
-    await this.prisma.shortMapping.update({
+    this.cacheService.set(RedirectCacheKey.build(slug), {
+      redirectUrl: link.redirectUrl,
+      hasPassward: link.passwordHash != null,
+      hasMaxVisits: link.maxVisits != null,
+      expiry: link.expiration != null ? link.expiration : null,
+    }, 60 * 5);
+    void this.incrementVisit(slug);
+    return redirectResponse(this.formatLink(link.redirectUrl));
+  }
+  private async incrementVisit(slug: string) {
+    return await this.prisma.shortMapping.update({
       where: {
         shortCode: slug
       },
@@ -73,6 +107,5 @@ export class AppService {
         lastUsedAt: new Date(),
       },
     });
-    return redirectResponse(this.formatLink(link.redirectUrl));
   }
 }

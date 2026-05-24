@@ -104,15 +104,6 @@ export class ShortLinkAnalyticsService {
         if (slug.startsWith('__mock__')) {
             return sucessResponse(mockAnalyticsResponse);
         }
-        const link = await this.prisma.shortMapping.findUnique({
-            where: {
-                shortCode: slug,
-                userId: id,
-            },
-        });
-        if (!link) {
-            return LinkNotFoundResponse;
-        }
         const cacheKey = ShortAnalyticsKey.build(String(id), slug);
         let cached: AnalyticsResponceDto | null = null;
         try {
@@ -126,7 +117,15 @@ export class ShortLinkAnalyticsService {
         } catch (err) {
             this.logger.error(`Failed to parse analytics from cache for slug: ${slug}`, err);
         }
-
+        const link = await this.prisma.shortMapping.findUnique({
+            where: {
+                shortCode: slug,
+                userId: id,
+            },
+        });
+        if (!link) {
+            return LinkNotFoundResponse;
+        }
         this.logger.debug(`cache miss for slug ${slug}`);
         const analytics = await this.prisma.shortLinkAnalytics.findMany({
             where: {

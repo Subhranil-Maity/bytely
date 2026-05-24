@@ -25,6 +25,7 @@ import { CacheModule } from './redis/cache.module';
       },
     }),
     ShortLinkAnalyticsModule,
+    CacheModule,
   ],
   controllers: [AppController],
   providers: [AppService, PrismaService],

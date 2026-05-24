@@ -24,7 +24,7 @@ export class AppController {
   async redirect(@Param('slug') slug: string, @Req() req: Request) {
     const linkResponce = await this.appService.getLink(slug);
     if (isSuccess(linkResponce)) {
-      this.trackShortLinkClick.trackShortLinkClick(
+      void this.trackShortLinkClick.trackShortLinkClick(
         getPreAnalytics(req, slug),
       );
     }
