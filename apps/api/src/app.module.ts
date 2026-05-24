@@ -9,6 +9,7 @@ import { MiddlewareConsumer } from '@nestjs/common';
 import { LoggerMiddleware } from './logger.middleware';
 import { BullModule } from '@nestjs/bullmq';
 import { ShortLinkAnalyticsModule } from './shortlinkanalytics/shortlinkanalytics.module';
+import { CacheModule } from './redis/cache.module';
 /**
  * The root module of the application, importing all other feature modules.
  */
@@ -23,7 +24,7 @@ import { ShortLinkAnalyticsModule } from './shortlinkanalytics/shortlinkanalytic
         port: Number(process.env.REDIS_PORT) || 6379,
       },
     }),
-    ShortLinkAnalyticsModule
+    ShortLinkAnalyticsModule,
   ],
   controllers: [AppController],
   providers: [AppService, PrismaService],

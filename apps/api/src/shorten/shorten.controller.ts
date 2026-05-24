@@ -7,6 +7,7 @@ import { GetUser } from 'src/auth/auth.controller';
 import type { AbstructUser } from 'src/auth/auth.service';
 import type { ApiReturnDataPromise } from 'src/response.interceptor';
 import { PagedGetLinksResponseDto, VerifySlugDto } from './dto/link.dto';
+import { AnalyticsResponceDto } from '../shortlinkanalytics/dto/analytics.dto';
 
 /**
  * Controller handling endpoints for creating shortened URLs.
@@ -67,4 +68,6 @@ export class ShortenController {
     async verify(@Body() body: VerifySlugDto, @GetUser() user: AbstructUser | null) {
         return await this.shortenService.verify(body, user);
     }
+
+    
 }

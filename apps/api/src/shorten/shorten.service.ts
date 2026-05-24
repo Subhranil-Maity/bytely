@@ -7,12 +7,12 @@ import { linkResponseDtoScheme } from '@repo/dto/shorten/createlink';
 import { PagedGetLinksResponseDto, VerifySlugDto, VerifySlugResponseDto } from './dto/link.dto';
 import { pagedGetLinksResponseSchema, verifySlugResponseSchema } from '@repo/dto/shorten/links';
 import { AbstructUser } from 'src/auth/auth.service';
-
 /**
  * Service responsible for the core logic of URL shortening and management.
  */
 @Injectable()
 export class ShortenService {
+
     async verify(body: VerifySlugDto, user: AbstructUser | null): ApiReturnDataPromise<VerifySlugResponseDto> {
         const link = await this.prisma.shortMapping.findFirst({
             where: {

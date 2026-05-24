@@ -269,6 +269,29 @@
           "Shorten"
         ]
       }
+    },
+    "/shortlinkanalytics/{slug}": {
+      "get": {
+        "operationId": "ShortlinkanalyticsController_getAnalytics",
+        "parameters": [
+          {
+            "name": "slug",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Shortlinkanalytics"
+        ]
+      }
     }
   },
   "info": {

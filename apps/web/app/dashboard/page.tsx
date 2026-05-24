@@ -407,7 +407,11 @@ export default function DashboardPage() {
                 key={link.id}
                 hover
                 padding="none"
-                style={{ animation: `slide-up 0.4s ease-out ${Math.min(i, 7) * 0.05}s both` }}
+                onClick={() => router.push(`/dashboard/details/${link.shortCode}`)}
+                style={{
+                  animation: `slide-up 0.4s ease-out ${Math.min(i, 7) * 0.05}s both`,
+                  cursor: "pointer",
+                }}
               >
                 <div
                   style={{
@@ -425,6 +429,7 @@ export default function DashboardPage() {
                         href={`${API_BASE}/${link.shortCode}`}
                         target="_blank"
                         rel="noopener noreferrer"
+                        onClick={(e) => e.stopPropagation()}
                         style={{
                           fontFamily: "var(--font-mono)",
                           fontSize: "0.875rem",
@@ -448,7 +453,7 @@ export default function DashboardPage() {
                       >
                         {status}
                       </Badge>
-                      {link.passwordHash && (
+                      {(link as any).passwordHash && (
                         <Badge variant="accent">
                           <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
                             <rect x="3" y="11" width="18" height="11" rx="2" />
@@ -506,7 +511,10 @@ export default function DashboardPage() {
                   </div>
 
                   {/* Actions */}
-                  <div style={{ display: "flex", alignItems: "center", gap: "6px", flexShrink: 0 }}>
+                  <div
+                    style={{ display: "flex", alignItems: "center", gap: "6px", flexShrink: 0 }}
+                    onClick={(e) => e.stopPropagation()}
+                  >
                     <Button
                       variant="ghost"
                       size="sm"
