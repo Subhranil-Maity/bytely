@@ -12,6 +12,10 @@ export type ApiReturnData<T> = {
   error?: string;
   redirect?: string;
 };
+export function isSuccess<T>(result: ApiReturnData<T>): boolean {
+  return result.error === undefined;
+}
+
 export type ApiReturnDataPromise<T> = Promise<ApiReturnData<T>>;
 
 export function errorResponse<T>(error: string, status: number): ApiReturnData<T> {

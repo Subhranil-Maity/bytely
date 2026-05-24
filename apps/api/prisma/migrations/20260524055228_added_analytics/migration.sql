@@ -20,8 +20,5 @@ CREATE TABLE "ShortLinkAnalytics" (
     CONSTRAINT "ShortLinkAnalytics_pkey" PRIMARY KEY ("id")
 );
 
--- CreateIndex
-CREATE UNIQUE INDEX "ShortLinkAnalytics_shortMappingId_key" ON "ShortLinkAnalytics"("shortMappingId");
-
 -- AddForeignKey
 ALTER TABLE "ShortLinkAnalytics" ADD CONSTRAINT "ShortLinkAnalytics_shortMappingId_fkey" FOREIGN KEY ("shortMappingId") REFERENCES "ShortMapping"("id") ON DELETE CASCADE ON UPDATE CASCADE;

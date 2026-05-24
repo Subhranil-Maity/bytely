@@ -1,13 +1,17 @@
-import { Controller, Get, Param, Redirect } from '@nestjs/common';
+import { Controller, Get, Param, Req } from '@nestjs/common';
 import { AppService } from './app.service';
+import type { Request } from 'express';
 import { url } from 'inspector';
+import { isSuccess } from './response.interceptor';
+import { TRACK_SHORT_LINK_CLICK } from './shortlinkanalytics/constants';
+import { getPreAnalytics, ShortLinkAnalyticsService } from './shortlinkanalytics/shortlinkanalytics.service';
 
 /**
  * Main application controller handling default routes and URL redirection.
  */
 @Controller()
 export class AppController {
-  constructor(private readonly appService: AppService) { }
+  constructor(private readonly appService: AppService, private readonly trackShortLinkClick: ShortLinkAnalyticsService) { }
 
 
   /**
@@ -17,8 +21,14 @@ export class AppController {
    */
   @Get(':slug')
   // @Redirect()
-  async redirect(@Param('slug') slug: string) {
-    return await this.appService.getLink(slug);
+  async redirect(@Param('slug') slug: string, @Req() req: Request) {
+    const linkResponce = await this.appService.getLink(slug);
+    if (isSuccess(linkResponce)) {
+      this.trackShortLinkClick.trackShortLinkClick(
+        getPreAnalytics(req, slug),
+      );
+    }
+    return linkResponce;
   }
   @Get()
   getHello() {

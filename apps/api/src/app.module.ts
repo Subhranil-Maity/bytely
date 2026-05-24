@@ -8,6 +8,7 @@ import { PrismaService } from './prisma/prisma.service';
 import { MiddlewareConsumer } from '@nestjs/common';
 import { LoggerMiddleware } from './logger.middleware';
 import { BullModule } from '@nestjs/bullmq';
+import { ShortLinkAnalyticsModule } from './shortlinkanalytics/shortlinkanalytics.module';
 /**
  * The root module of the application, importing all other feature modules.
  */
@@ -15,7 +16,14 @@ import { BullModule } from '@nestjs/bullmq';
   imports: [
     AuthModule,
     PrismaModule,
-    ShortenModule
+    ShortenModule,
+    BullModule.forRoot({
+      connection: {
+        host: process.env.REDIS_HOST || "localhost",
+        port: Number(process.env.REDIS_PORT) || 6379,
+      },
+    }),
+    ShortLinkAnalyticsModule
   ],
   controllers: [AppController],
   providers: [AppService, PrismaService],

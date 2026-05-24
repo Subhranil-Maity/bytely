@@ -33,7 +33,7 @@ model ShortMapping {
 
 model ShortLinkAnalytics {
   id             Int          @id @default(autoincrement())
-  shortMappingId Int          @unique
+  shortMappingId Int          
   shortMapping   ShortMapping @relation(fields: [shortMappingId], references: [id], onDelete: Cascade)
   timestamp      DateTime     @default(now())
   ip             String?
