@@ -10,6 +10,10 @@ import { LoggerMiddleware } from './logger.middleware';
 import { BullModule } from '@nestjs/bullmq';
 import { ShortLinkAnalyticsModule } from './shortlinkanalytics/shortlinkanalytics.module';
 import { CacheModule } from './redis/cache.module';
+import { APP_GUARD } from '@nestjs/core';
+import { ThrottlerGuard } from '@nestjs/throttler';
+import { ThrottlerModule } from '@nestjs/throttler';
+import { RateLimitGuard } from './auth/guards/rate-limit.guard';
 /**
  * The root module of the application, importing all other feature modules.
  */
@@ -26,9 +30,22 @@ import { CacheModule } from './redis/cache.module';
     }),
     ShortLinkAnalyticsModule,
     CacheModule,
+    ThrottlerModule.forRoot([
+      {
+        ttl: 60_000,
+        limit: 100,
+      },
+    ]),
   ],
   controllers: [AppController],
-  providers: [AppService, PrismaService],
+  providers: [
+    AppService,
+    PrismaService,
+    {
+      provide: APP_GUARD,
+      useClass: RateLimitGuard,
+    },
+  ],
 })
 export class AppModule {
   configure(consumer: MiddlewareConsumer) {

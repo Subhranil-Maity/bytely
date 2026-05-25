@@ -2,17 +2,24 @@ import { Injectable, Logger } from '@nestjs/common';
 import * as bcrypt from 'bcrypt';
 import { LinkDto, LinkResponceDto } from './dto/createlink.dto';
 import { PrismaService } from 'src/prisma/prisma.service';
-import { ApiReturnData, ApiReturnDataPromise, errorResponse, LinkNotFoundResponse, LinkExpiredResponse, sucessResponse } from 'src/response.interceptor';
+import { errorResponse, LinkNotFoundResponse, LinkExpiredResponse, sucessResponse } from 'src/response.interceptor';
+import type { ApiReturnDataPromise } from 'src/response.interceptor';
 import { linkResponseDtoScheme } from '@repo/dto/shorten/createlink';
 import { PagedGetLinksResponseDto, VerifySlugDto, VerifySlugResponseDto } from './dto/link.dto';
 import { pagedGetLinksResponseSchema, verifySlugResponseSchema } from '@repo/dto/shorten/links';
 import { AbstructUser } from 'src/auth/auth.service';
+import { RateLimit } from 'src/decorators/rate-limit.decorator';
+import { SkipRateLimit } from 'src/decorators/skip-rate-limit.decorator';
 /**
  * Service responsible for the core logic of URL shortening and management.
  */
+@RateLimit({
+    limit: 1000,
+    ttlSeconds: 1,
+})
 @Injectable()
 export class ShortenService {
-
+    @SkipRateLimit()
     async verify(body: VerifySlugDto, user: AbstructUser | null): ApiReturnDataPromise<VerifySlugResponseDto> {
         const link = await this.prisma.shortMapping.findFirst({
             where: {
@@ -106,7 +113,7 @@ export class ShortenService {
             nextCursor
         }));
     }
-
+    @SkipRateLimit()
     async customAliasAvailable(slug: string, userId: number) {
         const link = await this.prisma.shortMapping.findFirst({
             where: {

@@ -26,19 +26,19 @@ export class ShortenController {
     @HttpCode(HttpStatus.CREATED)
     @UseGuards(OptionalJwtAuthGuard)
     async create(@Body() createLinkDto: LinkDto, @Req() req) {
-        return await this.shortenService.create(createLinkDto, req.user?.userId || null);
+        return await this.shortenService.create(createLinkDto, req.user?.id || null);
     }
 
     @Delete(":slug")
     @UseGuards(JwtAuthGuard)
     async deleteShortedLink(@GetUser() user: any, @Param("slug") slug: string) {
-        return await this.shortenService.delete(slug, user.userId)
+        return await this.shortenService.delete(slug, user.id)
     }
 
     @Put(":slug")
     @UseGuards(JwtAuthGuard)
     async updateShortedLink(@GetUser() user: any, @Param("slug") slug: string, @Body() updateLinkDto: LinkDto) {
-        return await this.shortenService.update(slug, user.userId, updateLinkDto)
+        return await this.shortenService.update(slug, user.id, updateLinkDto)
     }
 
     @Get("all")
@@ -69,5 +69,5 @@ export class ShortenController {
         return await this.shortenService.verify(body, user);
     }
 
-    
+
 }

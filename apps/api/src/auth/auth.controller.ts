@@ -4,6 +4,8 @@ import { RegisterDto } from './dto/register.dto';
 import { LoginDto } from './dto/login.dto';
 import { JwtAuthGuard } from './guards/jwt-auth.guard';
 import { OptionalJwtAuthGuard } from './guards/optional-jwt-auth.guard';
+import { RateLimit } from 'src/decorators/rate-limit.decorator';
+import { SkipRateLimit } from 'src/decorators/skip-rate-limit.decorator';
 
 /**
  * Custom decorator to extract the user object from the request context.
@@ -17,6 +19,10 @@ export const GetUser = createParamDecorator(
 /**
  * Controller handling authentication endpoints such as registration and login.
  */
+@RateLimit({
+    limit: 5,
+    ttlSeconds: 60,
+})
 @Controller('auth')
 export class AuthController {
     constructor(private authService: AuthService) { }
@@ -49,6 +55,7 @@ export class AuthController {
      */
     @Get('whoami')
     @UseGuards(JwtAuthGuard)
+    @SkipRateLimit()
     whoami(@GetUser() user: any) {
         return user;
     }

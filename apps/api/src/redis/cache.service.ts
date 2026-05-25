@@ -17,4 +17,23 @@ export class CacheService {
   async del(key: string): Promise<void> {
     await this.redis.del(key);
   }
+  async increment(
+    key: string,
+    ttlSeconds: number,
+  ): Promise<number> {
+
+    const count = await this.redis.incr(key);
+
+    if (count === 1) {
+      await this.redis.expire(
+        key,
+        ttlSeconds,
+      );
+    }
+
+    return count;
+  }
+  async ttl(key: string): Promise<number> {
+    return this.redis.ttl(key);
+  }
 }

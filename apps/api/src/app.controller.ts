@@ -5,6 +5,7 @@ import { url } from 'inspector';
 import { isSuccess } from './response.interceptor';
 import { TRACK_SHORT_LINK_CLICK } from './shortlinkanalytics/constants';
 import { getPreAnalytics, ShortLinkAnalyticsService } from './shortlinkanalytics/shortlinkanalytics.service';
+import { SkipThrottle } from '@nestjs/throttler';
 
 /**
  * Main application controller handling default routes and URL redirection.
@@ -19,6 +20,7 @@ export class AppController {
    * @param slug - The short code used to identify the mapping.
    * @returns An object containing the target URL and HTTP status code for redirection.
    */
+  @SkipThrottle()
   @Get(':slug')
   // @Redirect()
   async redirect(@Param('slug') slug: string, @Req() req: Request) {
@@ -30,6 +32,7 @@ export class AppController {
     }
     return linkResponce;
   }
+  @SkipThrottle()
   @Get()
   getHello() {
     return this.appService.rootResponce();

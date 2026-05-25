@@ -5,6 +5,7 @@ import {
   NestInterceptor,
 } from '@nestjs/common';
 import { Observable, map } from 'rxjs';
+import { frontendBaseUrl } from './app.service';
 
 export type ApiReturnData<T> = {
   data?: T;
@@ -79,6 +80,9 @@ export class ResponseInterceptor<T>
 
         // Error response
         if (result.error) {
+          if (result.error == LinkExpiredResponse.error && result.status == LinkExpiredResponse.status) {
+            return redirectResponse(frontendBaseUrl + '/expired');
+          }
           return {
             error: result.error,
             status: result.status

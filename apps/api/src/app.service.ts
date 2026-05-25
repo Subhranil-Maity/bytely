@@ -7,7 +7,7 @@ import { RedirectCacheableObject } from './cache';
 import { RedirectCacheKey } from './redis/cache-keys';
 import { channel } from 'diagnostics_channel';
 
-const frontendBaseUrl = process.env.FRONTEND_URL || 'http://localhost:4000';
+export const frontendBaseUrl = process.env.FRONTEND_URL || 'http://localhost:4000';
 
 /**
  * Service handling core application logic, such as URL redirection.
@@ -54,7 +54,7 @@ export class AppService {
     if (cachedData != null) {
       if (cachedData.expiry && cachedData.expiry < now) {
         await this.cacheService.del(RedirectCacheKey.build(slug));
-        return LinkExpiredResponse;
+        return redirectResponse(frontendBaseUrl + '/expired');
       }
 
       const canDirectRedirect =
@@ -81,10 +81,10 @@ export class AppService {
       return redirectResponse(frontendBaseUrl + '/verify?slug=' + slug);
     }
     if (link.maxVisits != null && link.visitCount > link.maxVisits) {
-      return LinkExpiredResponse;
+      return redirectResponse(frontendBaseUrl + '/expired');
     }
     if (link.expiration != null && link.expiration < now) {
-      return LinkExpiredResponse;
+      return redirectResponse(frontendBaseUrl + '/expired');
     }
     this.cacheService.set(RedirectCacheKey.build(slug), {
       redirectUrl: link.redirectUrl,
