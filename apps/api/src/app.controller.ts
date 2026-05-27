@@ -32,6 +32,10 @@ export class AppController {
     }
     return linkResponce;
   }
+  /**
+   * Retrieves the root response, which redirects to the frontend URL.
+   * @returns An API return data structure specifying redirect info.
+   */
   @SkipThrottle()
   @Get()
   getHello() {

@@ -162,6 +162,11 @@ export class ShortLinkAnalyticsService {
         private prisma: PrismaService
     ) { }
     private readonly logger = new Logger(ShortLinkAnalyticsService.name);
+
+    /**
+     * Pushes a new request click event payload to the BullMQ worker queue.
+     * @param data - The request pre-analytics information (IP, User-Agent, Referrer, etc.)
+     */
     async trackShortLinkClick(data: PreAnalytics) {
         await this.analyticsQueue.add(
             TRACK_SHORT_LINK_CLICK,
@@ -197,6 +202,11 @@ type AnalyticsRow = {
     browserVersion: string | null;
 };
 
+/**
+ * Aggregates a list of raw DB analytics rows into structured counts (devices, browsers, geolocations, etc.).
+ * @param analytics - The raw analytics records from database.
+ * @returns The compiled statistics ready to be returned as DTO.
+ */
 export function compileAnalyticsResult(analytics: AnalyticsRow[]) {
     const geoMap = new Map<string, number>();
     const refMap = new Map<string, number>();
@@ -273,7 +283,7 @@ export function compileAnalyticsResult(analytics: AnalyticsRow[]) {
             clicks,
         })),
 
-        TimeZoneClickRecord: [...tzMap.entries()].map(([timezone, clicks]) => ({
+        TimeZoneClinkRecord: [...tzMap.entries()].map(([timezone, clicks]) => ({
             timezone,
             clicks,
         })),

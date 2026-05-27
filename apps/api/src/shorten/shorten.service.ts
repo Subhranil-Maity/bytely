@@ -19,6 +19,13 @@ import { SkipRateLimit } from 'src/decorators/skip-rate-limit.decorator';
 })
 @Injectable()
 export class ShortenService {
+    /**
+     * Verifies the access constraints (password, visits, expiration) of a shortened link.
+     * Increments the visit count if access is allowed.
+     * @param body - The slug and password payload.
+     * @param user - The authenticated user requesting verification.
+     * @returns A verification response indicating success and returning the redirect URL if successful.
+     */
     @SkipRateLimit()
     async verify(body: VerifySlugDto, user: AbstructUser | null): ApiReturnDataPromise<VerifySlugResponseDto> {
         const link = await this.prisma.shortMapping.findFirst({
@@ -81,6 +88,14 @@ export class ShortenService {
             error: isValaid ? null : "Invalid password"
         }));
     }
+
+    /**
+     * Retrieves paginated links owned by a specific user.
+     * @param id - The ID of the owner.
+     * @param skip - Number of links to skip.
+     * @param take - Number of links to fetch.
+     * @returns A paginated response object containing the matching links.
+     */
     async getLinks(id: number, skip: string, take: string): ApiReturnDataPromise<PagedGetLinksResponseDto> {
         let skipNum: number;
         let takeNum: number;
@@ -113,6 +128,13 @@ export class ShortenService {
             nextCursor
         }));
     }
+
+    /**
+     * Checks if a custom alias is already taken by the user.
+     * @param slug - The short slug (alias) to check.
+     * @param userId - The user ID checking the alias.
+     * @returns An object indicating availability of the custom alias.
+     */
     @SkipRateLimit()
     async customAliasAvailable(slug: string, userId: number) {
         const link = await this.prisma.shortMapping.findFirst({
@@ -123,6 +145,7 @@ export class ShortenService {
         });
         return { isAvailable: !link };
     }
+
     constructor(
         private prisma: PrismaService,
     ) { }

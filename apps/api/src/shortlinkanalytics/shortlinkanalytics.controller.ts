@@ -7,6 +7,9 @@ import { AnalyticsResponceDto } from './dto/analytics.dto';
 import { ShortLinkAnalyticsService } from './shortlinkanalytics.service';
 import { RateLimit } from 'src/decorators/rate-limit.decorator';
 
+/**
+ * Controller handling endpoints for retrieving shortened URL click analytics.
+ */
 @Controller('shortlinkanalytics')
 @RateLimit({
     limit: 500,
@@ -14,6 +17,13 @@ import { RateLimit } from 'src/decorators/rate-limit.decorator';
 })
 export class ShortlinkanalyticsController {
     constructor(private readonly shortlinkanalyticsService: ShortLinkAnalyticsService) { }
+
+    /**
+     * Retrieves aggregated click analytics for a specific shortened link.
+     * @param user - The authenticated user requesting analytics.
+     * @param slug - The shortened link's code.
+     * @returns Aggregated analytics data including device types, browsers, geolocation records, etc.
+     */
     @Get(":slug")
     @UseGuards(JwtAuthGuard)
     async getAnalytics(

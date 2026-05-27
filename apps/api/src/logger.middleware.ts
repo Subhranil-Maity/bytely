@@ -1,9 +1,21 @@
 import { Injectable, Logger, NestMiddleware } from '@nestjs/common';
 import { Request, Response, NextFunction } from 'express';
 
+/**
+ * Middleware for logging HTTP requests.
+ * Records the HTTP method, request path, status code, duration, and IP address.
+ */
 @Injectable()
 export class LoggerMiddleware implements NestMiddleware {
   private readonly logger = new Logger(LoggerMiddleware.name);
+
+  /**
+   * Processes the incoming request, attaches a listener to the response finish event,
+   * and logs the request metrics with color-coded status codes.
+   * @param req - The HTTP request object.
+   * @param res - The HTTP response object.
+   * @param next - The next function in the middleware chain.
+   */
   use(req: Request, res: Response, next: NextFunction) {
     const start = Date.now();
     // const userAgent = req.headers['user-agent'];

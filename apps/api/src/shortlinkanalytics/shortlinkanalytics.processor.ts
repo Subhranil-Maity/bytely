@@ -6,6 +6,10 @@ import { Logger } from '@nestjs/common';
 import { TRACK_SHORT_LINK_CLICK, SHORT_ANALYTICS_QUEUE } from './constants';
 import { generateAnalytic } from './shortlinkanalytics.service';
 
+/**
+ * Worker processor that processes jobs in the short link analytics queue.
+ * Performs background tasks like parsing user agents, geolocating IPs, and persisting records.
+ */
 @Processor(SHORT_ANALYTICS_QUEUE)
 export class ShortLinkAnalyticsProcessor extends WorkerHost {
     constructor(private prisma: PrismaService) {
@@ -13,6 +17,10 @@ export class ShortLinkAnalyticsProcessor extends WorkerHost {
     }
     private readonly logger = new Logger("ShortLinkAnalyticsProcessor");
 
+    /**
+     * Entrypoint for processing incoming BullMQ queue jobs.
+     * @param job - The job instance representing the request event to track.
+     */
     async process(job: Job<any>): Promise<void> {
         switch (job.name) {
             case TRACK_SHORT_LINK_CLICK:
@@ -21,6 +29,10 @@ export class ShortLinkAnalyticsProcessor extends WorkerHost {
         }
     }
 
+    /**
+     * Resolves the short link mapping, enriches the analytics payload, and saves it in database.
+     * @param data - The raw request analytics data.
+     */
     private async handleTrackClick(data: PreAnalytics) {
         const maping = await this.prisma.shortMapping.findUnique({
             where: {

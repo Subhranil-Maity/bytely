@@ -16,6 +16,11 @@ import {
 import { CacheService } from '../../redis/cache.service';
 import { SKIP_RATE_LIMIT } from '../../decorators/skip-rate-limit.decorator';
 
+/**
+ * Guard that enforces API request rate limiting.
+ * Uses Redis cache to count requests per client (by user ID if authenticated, or IP address if guest)
+ * and sets appropriate rate limiting headers on the HTTP response.
+ */
 @Injectable()
 export class RateLimitGuard implements CanActivate {
 
@@ -24,6 +29,13 @@ export class RateLimitGuard implements CanActivate {
     private cache: CacheService,
   ) { }
 
+  /**
+   * Evaluates if the incoming request falls within allowed rate limit thresholds.
+   * Sets headers such as X-RateLimit-Limit, X-RateLimit-Remaining, and Retry-After.
+   * @param context - The execution context.
+   * @returns Promise resolving to true if the request is permitted.
+   * @throws HttpException if the request count exceeds the limit.
+   */
   async canActivate(
     context: ExecutionContext,
   ): Promise<boolean> {
