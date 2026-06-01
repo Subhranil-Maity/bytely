@@ -1,7 +1,8 @@
 import { Body, Controller, Post, HttpCode, HttpStatus, Get, Req, UseGuards, createParamDecorator, ExecutionContext, Query } from '@nestjs/common';
+import { ApiCreatedResponse, ApiOkResponse } from '@nestjs/swagger';
 import { AbstructUser, AuthService } from './auth.service';
-import { RegisterDto } from './dto/register.dto';
-import { LoginDto } from './dto/login.dto';
+import { RegisterDto, RegisterResponceDto } from './dto/register.dto';
+import { LoginDto, LoginResponseDto } from './dto/login.dto';
 import { JwtAuthGuard } from './guards/jwt-auth.guard';
 import { OptionalJwtAuthGuard } from './guards/optional-jwt-auth.guard';
 import { RateLimit } from 'src/decorators/rate-limit.decorator';
@@ -33,6 +34,7 @@ export class AuthController {
      * @returns The created user object without the password.
      */
     @Post('register')
+    @ApiCreatedResponse({ type: RegisterResponceDto })
     register(@Body() registerDto: RegisterDto) {
         return this.authService.register(registerDto);
     }
@@ -44,6 +46,7 @@ export class AuthController {
      */
     @Post('login')
     @HttpCode(HttpStatus.OK)
+    @ApiOkResponse({ type: LoginResponseDto })
     login(@Body() loginDto: LoginDto) {
         return this.authService.login(loginDto);
     }
@@ -56,6 +59,7 @@ export class AuthController {
     @Get('whoami')
     @UseGuards(JwtAuthGuard)
     @SkipRateLimit()
+    @ApiOkResponse({ type: RegisterResponceDto })
     whoami(@GetUser() user: any) {
         return user;
     }

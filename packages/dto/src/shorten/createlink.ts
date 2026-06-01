@@ -17,11 +17,20 @@ export const linkResponseDtoScheme = z.object({
     id: z.number().describe("The ID of the link."),
     shortCode: z.string().describe("The short code of the link."),
     redirectUrl: z.string().describe("The actual URL to redirect to."),
-    expiration: z.date().nullable().describe("The date and time when the link expires."),
+    expiration: z.preprocess(
+        (val) => (val instanceof Date ? val.toISOString() : val),
+        z.string().datetime().nullable()
+    ).describe("The date and time when the link expires."),
     maxVisits: z.number().nullable().describe("The maximum number of visits the link can have."),
     visitCount: z.number().describe("The number of visits the link has had."),
-    createdAt: z.date().describe("The date and time when the link was created."),
-    lastUsedAt: z.date().nullable().describe("The date and time when the link was last used."),
+    createdAt: z.preprocess(
+        (val) => (val instanceof Date ? val.toISOString() : val),
+        z.string().datetime()
+    ).describe("The date and time when the link was created."),
+    lastUsedAt: z.preprocess(
+        (val) => (val instanceof Date ? val.toISOString() : val),
+        z.string().datetime().nullable()
+    ).describe("The date and time when the link was last used."),
     userId: z.number().nullable().describe("The ID of the user who created the link."),
 });
 export type LinkResponceDto =

@@ -65,7 +65,7 @@ describe('AuthService', () => {
       expect(result).toEqual(sucessResponse({
         id: 1,
         userName: 'newuser',
-        createdAt,
+        createdAt: createdAt.toISOString(),
       }, 201));
       expect(bcrypt.hash).toHaveBeenCalledWith('password123', 10);
       expect(prisma.user.create).toHaveBeenCalledWith({

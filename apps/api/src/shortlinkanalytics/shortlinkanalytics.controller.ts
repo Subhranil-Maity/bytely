@@ -1,4 +1,5 @@
 import { Controller, Get, Param, UseGuards } from '@nestjs/common';
+import { ApiOkResponse } from '@nestjs/swagger';
 import { JwtAuthGuard } from 'src/auth/guards/jwt-auth.guard';
 import { GetUser } from 'src/auth/auth.controller';
 import type { AbstructUser } from 'src/auth/auth.service';
@@ -26,6 +27,7 @@ export class ShortlinkanalyticsController {
      */
     @Get(":slug")
     @UseGuards(JwtAuthGuard)
+    @ApiOkResponse({ type: AnalyticsResponceDto })
     async getAnalytics(
         @GetUser() user: AbstructUser,
         @Param("slug") slug: string,

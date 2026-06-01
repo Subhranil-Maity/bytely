@@ -1,7 +1,7 @@
 import 'dotenv/config';
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
-import { ZodValidationPipe } from 'nestjs-zod';
+import { ZodValidationPipe, cleanupOpenApiDoc } from 'nestjs-zod';
 import * as fs from 'fs';
 import { SwaggerModule, DocumentBuilder } from '@nestjs/swagger';
 import { ResponseInterceptor } from './response.interceptor';
@@ -46,14 +46,16 @@ async function bootstrap() {
     methods: 'GET,HEAD,PUT,PATCH,POST,DELETE,OPTIONS',
     credentials: true,
   });
+
   const config = new DocumentBuilder()
     .addBearerAuth()
     .build();
   const document = SwaggerModule.createDocument(app, config);
+  const cleanDocument = cleanupOpenApiDoc(document);
 
   fs.writeFileSync(
     '../docs/public/swagger.json',
-    JSON.stringify(document, null, 2),
+    JSON.stringify(cleanDocument, null, 2),
   );
   app.useGlobalPipes(new ZodValidationPipe());
   app.useGlobalInterceptors(new ResponseInterceptor());

@@ -176,7 +176,12 @@ describe('ShortenService', () => {
       expect(result.data).toEqual({
         skip: 0,
         take: 10,
-        links: mockLinks,
+        links: [
+          {
+            ...mockLinks[0],
+            createdAt: now.toISOString(),
+          },
+        ],
         total: 1,
         nextCursor: null,
       });
@@ -231,7 +236,10 @@ describe('ShortenService', () => {
       prisma.shortMapping.update.mockResolvedValue(updatedLink);
 
       const result = await service.update('slug', 1, { redirectUrl: 'http://new.com' } as any);
-      expect(result.data).toEqual(updatedLink);
+      expect(result.data).toEqual({
+        ...updatedLink,
+        createdAt: now.toISOString(),
+      });
     });
   });
 
@@ -268,7 +276,11 @@ describe('ShortenService', () => {
       prisma.shortMapping.create.mockResolvedValue(mockLink);
 
       const result = await service.create({ redirectUrl: 'http://guest.com' } as any, null);
-      expect(result.data).toEqual(mockLink);
+      expect(result.data).toEqual({
+        ...mockLink,
+        createdAt: now.toISOString(),
+        expiration: now.toISOString(),
+      });
     });
 
     it('should create persistent user link if authenticated', async () => {
@@ -299,7 +311,7 @@ describe('ShortenService', () => {
         expiration: null,
         maxVisits: null,
         visitCount: 0,
-        createdAt: now,
+        createdAt: now.toISOString(),
         lastUsedAt: null,
         userId: 42,
       });

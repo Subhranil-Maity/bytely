@@ -8,7 +8,10 @@ export const registerDtoSchema = z.object({
 export const registerResponseDtoSchema = z.object({
     userName: z.string().describe("The username of the user."),
     id: z.number().describe("The ID of the user."),
-    createdAt: z.date().describe("The date and time when the user was created."),
+    createdAt: z.preprocess(
+        (val) => (val instanceof Date ? val.toISOString() : val),
+        z.string().datetime()
+    ).describe("The date and time when the user was created."),
 });
 export type RegisterResponceDto = z.infer<typeof registerResponseDtoSchema>;
 export type RegisterDto = z.infer<typeof registerDtoSchema>;

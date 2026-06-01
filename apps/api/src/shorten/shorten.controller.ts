@@ -1,12 +1,13 @@
 import { Body, Controller, Delete, Get, HttpCode, HttpStatus, Param, Post, Put, Query, Req, UseGuards } from '@nestjs/common';
-import { LinkDto } from './dto/createlink.dto';
+import { ApiCreatedResponse, ApiOkResponse } from '@nestjs/swagger';
+import { LinkDto, LinkResponceDto } from './dto/createlink.dto';
 import { ShortenService } from './shorten.service';
 import { OptionalJwtAuthGuard } from 'src/auth/guards/optional-jwt-auth.guard';
 import { JwtAuthGuard } from 'src/auth/guards/jwt-auth.guard';
 import { GetUser } from 'src/auth/auth.controller';
 import type { AbstructUser } from 'src/auth/auth.service';
 import type { ApiReturnDataPromise } from 'src/response.interceptor';
-import { PagedGetLinksResponseDto, VerifySlugDto } from './dto/link.dto';
+import { PagedGetLinksResponseDto, VerifySlugDto, VerifySlugResponseDto } from './dto/link.dto';
 import { AnalyticsResponceDto } from '../shortlinkanalytics/dto/analytics.dto';
 
 /**
@@ -25,6 +26,7 @@ export class ShortenController {
     @Post()
     @HttpCode(HttpStatus.CREATED)
     @UseGuards(OptionalJwtAuthGuard)
+    @ApiCreatedResponse({ type: LinkResponceDto })
     async create(@Body() createLinkDto: LinkDto, @Req() req) {
         return await this.shortenService.create(createLinkDto, req.user?.id || null);
     }
@@ -37,6 +39,7 @@ export class ShortenController {
      */
     @Delete(":slug")
     @UseGuards(JwtAuthGuard)
+    @ApiOkResponse()
     async deleteShortedLink(@GetUser() user: any, @Param("slug") slug: string) {
         return await this.shortenService.delete(slug, user.id)
     }
@@ -50,6 +53,7 @@ export class ShortenController {
      */
     @Put(":slug")
     @UseGuards(JwtAuthGuard)
+    @ApiOkResponse({ type: LinkResponceDto })
     async updateShortedLink(@GetUser() user: any, @Param("slug") slug: string, @Body() updateLinkDto: LinkDto) {
         return await this.shortenService.update(slug, user.id, updateLinkDto)
     }
@@ -61,6 +65,7 @@ export class ShortenController {
      */
     @Get("all")
     @UseGuards(JwtAuthGuard)
+    @ApiOkResponse({ type: LinkResponceDto, isArray: true })
     async getAllLinks(@GetUser() user: AbstructUser) {
         return await this.shortenService.getAllLinks(user.id)
     }
@@ -74,6 +79,7 @@ export class ShortenController {
      */
     @Get("getLinks")
     @UseGuards(JwtAuthGuard)
+    @ApiOkResponse({ type: PagedGetLinksResponseDto })
     async getLinks(
         @GetUser() user: AbstructUser,
         @Query("skip") skip: string = "0",
@@ -90,6 +96,7 @@ export class ShortenController {
      */
     @Get('/customAliasAvailable/:slug')
     @UseGuards(JwtAuthGuard)
+    @ApiOkResponse()
     async CustomAliasAvailable(@GetUser() user: any, @Param("slug") slug: string) {
         return await this.shortenService.customAliasAvailable(slug, user.id);
     }
@@ -102,6 +109,7 @@ export class ShortenController {
      */
     @Post("verify")
     @UseGuards(OptionalJwtAuthGuard)
+    @ApiCreatedResponse({ type: VerifySlugResponseDto })
     async verify(@Body() body: VerifySlugDto, @GetUser() user: AbstructUser | null) {
         return await this.shortenService.verify(body, user);
     }

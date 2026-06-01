@@ -54,7 +54,14 @@
         },
         "responses": {
           "201": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RegisterResponceDto"
+                }
+              }
+            }
           }
         },
         "tags": [
@@ -78,7 +85,14 @@
         },
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoginResponseDto"
+                }
+              }
+            }
           }
         },
         "tags": [
@@ -92,7 +106,14 @@
         "parameters": [],
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RegisterResponceDto"
+                }
+              }
+            }
           }
         },
         "tags": [
@@ -116,7 +137,14 @@
         },
         "responses": {
           "201": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LinkResponceDto"
+                }
+              }
+            }
           }
         },
         "tags": [
@@ -170,7 +198,14 @@
         },
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LinkResponceDto"
+                }
+              }
+            }
           }
         },
         "tags": [
@@ -184,7 +219,17 @@
         "parameters": [],
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/LinkResponceDto"
+                  }
+                }
+              }
+            }
           }
         },
         "tags": [
@@ -215,7 +260,14 @@
         ],
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PagedGetLinksResponseDto"
+                }
+              }
+            }
           }
         },
         "tags": [
@@ -262,7 +314,14 @@
         },
         "responses": {
           "201": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VerifySlugResponseDto"
+                }
+              }
+            }
           }
         },
         "tags": [
@@ -285,7 +344,14 @@
         ],
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnalyticsResponceDto"
+                }
+              }
+            }
           }
         },
         "tags": [
@@ -330,6 +396,29 @@
           "password"
         ]
       },
+      "RegisterResponceDto": {
+        "type": "object",
+        "properties": {
+          "userName": {
+            "type": "string",
+            "description": "The username of the user."
+          },
+          "id": {
+            "type": "number",
+            "description": "The ID of the user."
+          },
+          "createdAt": {
+            "description": "The date and time when the user was created.",
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+          }
+        },
+        "required": [
+          "userName",
+          "id"
+        ]
+      },
       "LoginDto": {
         "type": "object",
         "properties": {
@@ -349,43 +438,206 @@
           "password"
         ]
       },
+      "LoginResponseDto": {
+        "type": "object",
+        "properties": {
+          "access_token": {
+            "type": "string",
+            "description": "The JWT access token."
+          },
+          "userid": {
+            "type": "number",
+            "description": "The user ID."
+          }
+        },
+        "required": [
+          "access_token",
+          "userid"
+        ]
+      },
       "LinkDto": {
         "type": "object",
         "properties": {
           "redirectUrl": {
             "type": "string",
-            "description": "The actual URL to redirect to.",
-            "x-nestjs_zod-uses-3-point-1-syntax": true
+            "description": "The actual URL to redirect to."
           },
           "expiresAt": {
             "description": "The date and time when the link expires.",
             "type": "string",
             "format": "date-time",
-            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$",
-            "x-nestjs_zod-uses-3-point-1-syntax": true
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
           },
           "maxVisits": {
             "description": "The maximum number of visits the link can have.",
             "type": "integer",
-            "exclusiveMinimum": 0,
+            "exclusiveMinimum": true,
             "maximum": 9007199254740991,
-            "x-nestjs_zod-uses-3-point-1-syntax": true
+            "minimum": 0
           },
           "password": {
             "description": "The password for the link.",
             "type": "string",
             "minLength": 4,
-            "maxLength": 100,
-            "x-nestjs_zod-uses-3-point-1-syntax": true
+            "maxLength": 100
           },
           "customAlias": {
             "description": "The custom alias for the link.",
-            "type": "string",
-            "x-nestjs_zod-uses-3-point-1-syntax": true
+            "type": "string"
           }
         },
         "required": [
           "redirectUrl"
+        ]
+      },
+      "LinkResponceDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "number",
+            "description": "The ID of the link."
+          },
+          "shortCode": {
+            "type": "string",
+            "description": "The short code of the link."
+          },
+          "redirectUrl": {
+            "type": "string",
+            "description": "The actual URL to redirect to."
+          },
+          "expiration": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$",
+            "description": "The date and time when the link expires.",
+            "nullable": true
+          },
+          "maxVisits": {
+            "type": "number",
+            "description": "The maximum number of visits the link can have.",
+            "nullable": true
+          },
+          "visitCount": {
+            "type": "number",
+            "description": "The number of visits the link has had."
+          },
+          "createdAt": {
+            "description": "The date and time when the link was created.",
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+          },
+          "lastUsedAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$",
+            "description": "The date and time when the link was last used.",
+            "nullable": true
+          },
+          "userId": {
+            "type": "number",
+            "description": "The ID of the user who created the link.",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "shortCode",
+          "redirectUrl",
+          "maxVisits",
+          "visitCount",
+          "userId"
+        ]
+      },
+      "PagedGetLinksResponseDto": {
+        "type": "object",
+        "properties": {
+          "skip": {
+            "type": "number",
+            "description": "The number of links to skip."
+          },
+          "take": {
+            "type": "number",
+            "description": "The number of links to take."
+          },
+          "links": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "number",
+                  "description": "The ID of the link."
+                },
+                "shortCode": {
+                  "type": "string",
+                  "description": "The short code of the link."
+                },
+                "redirectUrl": {
+                  "type": "string",
+                  "description": "The actual URL to redirect to."
+                },
+                "expiration": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$",
+                  "description": "The date and time when the link expires.",
+                  "nullable": true
+                },
+                "maxVisits": {
+                  "type": "number",
+                  "description": "The maximum number of visits the link can have.",
+                  "nullable": true
+                },
+                "visitCount": {
+                  "type": "number",
+                  "description": "The number of visits the link has had."
+                },
+                "createdAt": {
+                  "description": "The date and time when the link was created.",
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+                },
+                "lastUsedAt": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$",
+                  "description": "The date and time when the link was last used.",
+                  "nullable": true
+                },
+                "userId": {
+                  "type": "number",
+                  "description": "The ID of the user who created the link.",
+                  "nullable": true
+                }
+              },
+              "required": [
+                "id",
+                "shortCode",
+                "redirectUrl",
+                "maxVisits",
+                "visitCount",
+                "userId"
+              ]
+            }
+          },
+          "total": {
+            "type": "number",
+            "description": "The total number of links."
+          },
+          "nextCursor": {
+            "type": "number",
+            "description": "The cursor for the next page.",
+            "nullable": true
+          }
+        },
+        "required": [
+          "skip",
+          "take",
+          "links",
+          "total",
+          "nextCursor"
         ]
       },
       "VerifySlugDto": {
@@ -404,6 +656,211 @@
           "slug",
           "password"
         ]
+      },
+      "VerifySlugResponseDto": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "description": "The status of the verification."
+          },
+          "data": {
+            "type": "string",
+            "description": "The data of the verification.",
+            "nullable": true
+          },
+          "error": {
+            "type": "string",
+            "description": "The error of the verification.",
+            "nullable": true
+          }
+        },
+        "required": [
+          "success",
+          "data",
+          "error"
+        ]
+      },
+      "AnalyticsResponceDto": {
+        "type": "object",
+        "properties": {
+          "totalClicks": {
+            "default": 0,
+            "type": "number",
+            "description": "Total Number Of Clicks"
+          },
+          "totalUniqueClicks": {
+            "default": 0,
+            "type": "number",
+            "description": "Total Number Of Unique Clicks"
+          },
+          "GeoClickRecord": {
+            "default": [],
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "country": {
+                  "type": "string",
+                  "description": "Country Name",
+                  "nullable": true
+                },
+                "city": {
+                  "type": "string",
+                  "description": "City Name",
+                  "nullable": true
+                },
+                "clicks": {
+                  "default": 0,
+                  "description": "Number Of Clicks",
+                  "type": "number"
+                }
+              },
+              "required": [
+                "country",
+                "city"
+              ]
+            }
+          },
+          "ReferrerClickRecord": {
+            "default": [],
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "referrer": {
+                  "type": "string",
+                  "description": "Referrer Url",
+                  "nullable": true
+                },
+                "clicks": {
+                  "default": 0,
+                  "description": "Number Of Clicks",
+                  "type": "number"
+                }
+              },
+              "required": [
+                "referrer"
+              ]
+            }
+          },
+          "BrowserClickRecord": {
+            "default": [],
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "browser": {
+                  "type": "string",
+                  "description": "Browser Name",
+                  "nullable": true
+                },
+                "clicks": {
+                  "default": 0,
+                  "description": "Number Of Clicks",
+                  "type": "number"
+                }
+              },
+              "required": [
+                "browser"
+              ]
+            }
+          },
+          "OsClickRecord": {
+            "default": [],
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "os": {
+                  "type": "string",
+                  "description": "OS Name",
+                  "nullable": true
+                },
+                "clicks": {
+                  "default": 0,
+                  "description": "Number Of Clicks",
+                  "type": "number"
+                }
+              },
+              "required": [
+                "os"
+              ]
+            }
+          },
+          "DeviceClickRecord": {
+            "default": [],
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "deviceType": {
+                  "type": "string",
+                  "description": "Device Type",
+                  "nullable": true
+                },
+                "deviceModel": {
+                  "type": "string",
+                  "description": "Device Model",
+                  "nullable": true
+                },
+                "clicks": {
+                  "default": 0,
+                  "description": "Number Of Clicks",
+                  "type": "number"
+                }
+              },
+              "required": [
+                "deviceType",
+                "deviceModel"
+              ]
+            }
+          },
+          "LanguageClickRecord": {
+            "default": [],
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "language": {
+                  "type": "string",
+                  "description": "Language",
+                  "nullable": true
+                },
+                "clicks": {
+                  "default": 0,
+                  "description": "Number Of Clicks",
+                  "type": "number"
+                }
+              },
+              "required": [
+                "language"
+              ]
+            }
+          },
+          "TimeZoneClinkRecord": {
+            "default": [],
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "timezone": {
+                  "type": "string",
+                  "description": "TimeZone",
+                  "nullable": true
+                },
+                "clicks": {
+                  "default": 0,
+                  "description": "Number Of Clicks",
+                  "type": "number"
+                }
+              },
+              "required": [
+                "timezone"
+              ]
+            }
+          }
+        }
       }
     }
   }
