@@ -1,159 +1,240 @@
-# Turborepo starter
+# Bytely
 
-This Turborepo starter is maintained by the Turborepo core team.
+A full-stack URL shortener built as a Turborepo monorepo. Bytely supports anonymous one-day links, authenticated link management, password-protected redirects, and click analytics powered by Redis + BullMQ.
 
-## Using this example
+## Features
 
-Run the following command:
+### Link shortening
+- Create short links from long URLs
+- Optional custom aliases (authenticated users)
+- Optional expiration date
+- Optional max-visit limit
+- Optional password protection
+- Anonymous links default to 24-hour expiry
 
-```sh
-npx create-turbo@latest
+### Redirect flow
+- `GET /:slug` resolves a short code and redirects to the destination
+- Expired or over-limit links redirect to the frontend expired page
+- Password-protected links redirect to the frontend verification page
+- Redirect lookups are cached in Redis for faster repeat access
+
+### Dashboard & web app
+- Register / login
+- Create, edit, delete, and list links
+- Search, sort, and paginate links
+- Copy short URL to clipboard
+- Link status badges (active, expired, visit limit reached, password protected)
+- Analytics view per link
+
+### Analytics
+- Tracks clicks asynchronously through BullMQ
+- Stores IP-derived geo data, referrer, device, OS, browser, language, and timezone
+- Aggregated analytics endpoint per short link
+- Cached analytics responses in Redis
+
+## Monorepo structure
+
+```text
+.
+├── apps/
+│   ├── api/    # NestJS API, Prisma, Redis cache, BullMQ analytics worker
+│   ├── web/    # Next.js user-facing app (dashboard, auth, verify, expired)
+│   └── docs/   # Next.js API docs UI (loads swagger.json)
+├── packages/
+│   ├── dto/    # Shared Zod DTO schemas/types
+│   ├── ui/     # Shared React UI components
+│   ├── eslint-config/
+│   └── typescript-config/
+├── compose.yml # Local PostgreSQL + Redis
+└── turbo.json
 ```
 
-## What's inside?
+## Tech stack
 
-This Turborepo includes the following packages/apps:
+- **Frontend:** Next.js 16, React 19, Tailwind CSS 4 (web), shared `@repo/ui`
+- **Backend:** NestJS 11, Prisma 7, PostgreSQL
+- **Queue / cache:** Redis, BullMQ, ioredis
+- **Validation / contracts:** Zod + `nestjs-zod` + shared `@repo/dto`
+- **Auth:** JWT (Passport)
+- **Docs:** Swagger document generated from API bootstrap, rendered by `apps/docs`
+- **Tooling:** Bun workspaces, Turborepo, TypeScript, ESLint, Prettier
 
-### Apps and Packages
+## How it works
 
-- `docs`: a [Next.js](https://nextjs.org/) app
-- `web`: another [Next.js](https://nextjs.org/) app
-- `@repo/ui`: a stub React component library shared by both `web` and `docs` applications
-- `@repo/eslint-config`: `eslint` configurations (includes `eslint-config-next` and `eslint-config-prettier`)
-- `@repo/typescript-config`: `tsconfig.json`s used throughout the monorepo
+1. A client creates a short link via `POST /shorten`.
+2. The API stores the mapping in PostgreSQL (and hashes password if provided).
+3. Visiting `GET /:slug` resolves the link:
+   - uses Redis redirect cache when possible
+   - enforces expiration / max visits / password rules
+   - queues click analytics for async processing
+4. The analytics worker enriches events (UA parsing + geo lookup) and stores them in `ShortLinkAnalytics`.
+5. The dashboard fetches aggregated analytics from `GET /shortlinkanalytics/:slug`.
 
-Each package/app is 100% [TypeScript](https://www.typescriptlang.org/).
+## Getting started
 
-### Utilities
+### Prerequisites
 
-This Turborepo has some additional tools already setup for you:
+- [Bun](https://bun.sh/) (repo uses `bun@1.3.13`)
+- Docker + Docker Compose (for PostgreSQL and Redis)
 
-- [TypeScript](https://www.typescriptlang.org/) for static type checking
-- [ESLint](https://eslint.org/) for code linting
-- [Prettier](https://prettier.io) for code formatting
+### 1. Install dependencies
 
-### Build
-
-To build all apps and packages, run the following command:
-
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed (recommended):
-
-```sh
-cd my-turborepo
-turbo build
+```bash
+bun install
 ```
 
-Without global `turbo`, use your package manager:
+### 2. Start infrastructure
 
-```sh
-cd my-turborepo
-npx turbo build
-bun dlx turbo build
-bun exec turbo build
+```bash
+docker compose up -d
 ```
 
-You can build a specific package by using a [filter](https://turborepo.dev/docs/crafting-your-repository/running-tasks#using-filters):
+This starts:
+- PostgreSQL on `localhost:5432`
+- Redis on `localhost:6379`
 
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed:
+### 3. Configure environment variables
 
-```sh
-turbo build --filter=docs
+Create env files from the examples:
+
+```bash
+cp apps/api/.env.example apps/api/.env
+cp apps/web/.env.example apps/web/.env
 ```
 
-Without global `turbo`:
+#### `apps/api/.env`
 
-```sh
-npx turbo build --filter=docs
-bun exec turbo build --filter=docs
-bun exec turbo build --filter=docs
+```env
+DATABASE_URL="postgresql://postgres:mypassword@localhost:5432/postgres?schema=public"
+JWT_SECRET="replace-with-a-secret"
+JWT_EXPIRATION="1d"
+PORT=3000
+FRONTEND_URL="http://localhost:4000"
+REDIS_HOST="localhost"
+REDIS_PORT=6379
 ```
 
-### Develop
+#### `apps/web/.env`
 
-To develop all apps and packages, run the following command:
-
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed (recommended):
-
-```sh
-cd my-turborepo
-turbo dev
+```env
+NEXT_PUBLIC_BACKEND_URL="http://localhost:3000"
 ```
 
-Without global `turbo`, use your package manager:
+> The API validates required env vars on startup (`DATABASE_URL`, `JWT_SECRET`, `JWT_EXPIRATION`, `PORT`, `FRONTEND_URL`).
 
-```sh
-cd my-turborepo
-npx turbo dev
-bun exec turbo dev
-bun exec turbo dev
+### 4. Set up the database
+
+Generate Prisma client and apply migrations from `apps/api`:
+
+```bash
+cd apps/api
+bunx prisma generate
+bunx prisma migrate deploy
 ```
 
-You can develop a specific package by using a [filter](https://turborepo.dev/docs/crafting-your-repository/running-tasks#using-filters):
+For local schema iteration, you can also use:
 
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed:
-
-```sh
-turbo dev --filter=web
+```bash
+bunx prisma migrate dev
 ```
 
-Without global `turbo`:
+### 5. Run the apps
 
-```sh
-npx turbo dev --filter=web
-bun exec turbo dev --filter=web
-bun exec turbo dev --filter=web
+From the repo root:
+
+```bash
+bun run dev
 ```
 
-### Remote Caching
+Or run a single app with Turbo filters:
 
-> [!TIP]
-> Vercel Remote Cache is free for all plans. Get started today at [vercel.com](https://vercel.com/signup?utm_source=remote-cache-sdk&utm_campaign=free_remote_cache).
-
-Turborepo can use a technique known as [Remote Caching](https://turborepo.dev/docs/core-concepts/remote-caching) to share cache artifacts across machines, enabling you to share build caches with your team and CI/CD pipelines.
-
-By default, Turborepo will cache locally. To enable Remote Caching you will need an account with Vercel. If you don't have an account you can [create one](https://vercel.com/signup?utm_source=turborepo-examples), then enter the following commands:
-
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed (recommended):
-
-```sh
-cd my-turborepo
-turbo login
+```bash
+bunx turbo dev --filter=api
+bunx turbo dev --filter=web
+bunx turbo dev --filter=docs
 ```
 
-Without global `turbo`, use your package manager:
+## Local URLs
 
-```sh
-cd my-turborepo
-npx turbo login
-bun exec turbo login
-bun exec turbo login
+- Web app: `http://localhost:4000`
+- API: `http://localhost:3000`
+- Docs app: `http://localhost:3001`
+
+## Scripts
+
+Root scripts:
+
+```bash
+bun run dev          # Run all workspaces in dev mode (Turbo)
+bun run build        # Build all apps/packages
+bun run lint         # Lint all workspaces
+bun run check-types  # Type-check all workspaces
+bun run format       # Prettier format for ts/tsx/md
 ```
 
-This will authenticate the Turborepo CLI with your [Vercel account](https://vercel.com/docs/concepts/personal-accounts/overview).
+Useful app scripts:
 
-Next, you can link your Turborepo to your Remote Cache by running the following command from the root of your Turborepo:
+```bash
+# API (apps/api)
+bun run dev
+bun run build
+bun run test
+bun run test:e2e
 
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed:
+# Web (apps/web)
+bun run dev
+bun run build
+bun run lint
+bun run check-types
 
-```sh
-turbo link
+# Docs (apps/docs)
+bun run dev
+bun run build
 ```
 
-Without global `turbo`:
+## API overview
 
-```sh
-npx turbo link
-bun exec turbo link
-bun exec turbo link
-```
+### Auth
+- `POST /auth/register` — create an account
+- `POST /auth/login` — return JWT access token
+- `GET /auth/whoami` — current user (JWT required)
 
-## Useful Links
+### Links
+- `POST /shorten` — create a short link (auth optional; anonymous links expire in 24h)
+- `GET /shorten/all` — list all links for current user (JWT required)
+- `GET /shorten/getLinks?skip=0&take=10` — paginated links (JWT required)
+- `PUT /shorten/:slug` — update a link (JWT required, owner only)
+- `DELETE /shorten/:slug` — delete a link (JWT required, owner only)
+- `GET /shorten/customAliasAvailable/:slug` — check alias availability (JWT required)
+- `POST /shorten/verify` — verify password/access for protected links
 
-Learn more about the power of Turborepo:
+### Analytics
+- `GET /shortlinkanalytics/:slug` — aggregated analytics for a link (JWT required, owner only)
 
-- [Tasks](https://turborepo.dev/docs/crafting-your-repository/running-tasks)
-- [Caching](https://turborepo.dev/docs/crafting-your-repository/caching)
-- [Remote Caching](https://turborepo.dev/docs/core-concepts/remote-caching)
-- [Filtering](https://turborepo.dev/docs/crafting-your-repository/running-tasks#using-filters)
-- [Configuration Options](https://turborepo.dev/docs/reference/configuration)
-- [CLI Usage](https://turborepo.dev/docs/reference/command-line-reference)
+### Redirect
+- `GET /:slug` — resolve and redirect to destination
+- `GET /` — redirects to configured frontend URL
+
+## Data model (Prisma)
+
+- **User** — account with hashed password and owned links
+- **ShortMapping** — short code, redirect URL, expiry, password hash, max visits, visit counters
+- **ShortLinkAnalytics** — click records with geo/device/browser/referrer metadata
+
+## Web pages
+
+- `/` — public shortener landing page
+- `/login` — sign in
+- `/register` — create account
+- `/dashboard` — manage links
+- `/dashboard/[slug]` — per-link analytics
+- `/verify?slug=...` — password verification for protected links
+- `/expired` — expired/invalid link destination
+
+## Notes & current limitations
+
+- The root README previously contained Turborepo starter boilerplate; this document reflects the actual project.
+- Rate limiting decorators/guards exist in code, but full rate-limiting product features are still in progress (see `TODO.md`).
+- API key management, public API platform features, webhooks, geo-routing, QR codes, and deployment hardening are planned but not fully implemented.
+- API bootstrap writes a Swagger JSON file to `../docs/public/swagger.json`; keep that path/layout intact when running the API locally.
+
